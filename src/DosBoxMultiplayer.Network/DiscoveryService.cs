@@ -43,6 +43,11 @@ namespace DosBoxMultiplayer.Network
         public event EventHandler SessionsChanged;
         public event EventHandler<DiscoveryErrorEventArgs> Error;
 
+        public static bool IsValidLabel(string value, bool required)
+        {
+            return DiscoveryProtocol.Label(value, required);
+        }
+
         public DiscoveryService(int discoveryPort, string adapterAddress)
         {
             if (discoveryPort < 1 || discoveryPort > 65535) throw new ArgumentOutOfRangeException("discoveryPort");

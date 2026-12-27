@@ -6,6 +6,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Windows.Forms;
 using DosBoxMultiplayer.Core;
+using DosBoxMultiplayer.Network;
 
 namespace DosBoxMultiplayer.WinForms
 {
@@ -210,17 +211,18 @@ namespace DosBoxMultiplayer.WinForms
 
     internal sealed class ConnectionDialog : EditorDialog
     {
-        private readonly TextBox address, port, room;
+        private readonly TextBox address, port, room, hostName;
         private readonly bool hosting;
         public string Address { get; private set; }
         public int Port { get; private set; }
         public string Room { get; private set; }
+        public string HostName { get; private set; }
         public ConnectionDialog(bool host, int defaultPort) : base(host ? "Host game" : "Join by IP")
         {
             hosting = host;
             if (host)
             {
-                Field("Host name", Environment.MachineName, false).ReadOnly = true;
+                hostName = Field("Host name", Environment.UserName, false);
                 List<string> addresses = new List<string>();
                 foreach (NetworkInterface nic in NetworkInterface.GetAllNetworkInterfaces())
                     if (nic.OperationalStatus == OperationalStatus.Up && nic.NetworkInterfaceType != NetworkInterfaceType.Loopback)
@@ -241,9 +243,10 @@ namespace DosBoxMultiplayer.WinForms
             Port = p;
             if (hosting)
             {
+                HostName = hostName.Text.Trim();
+                if (!DiscoveryService.IsValidLabel(HostName, true)) throw new ArgumentException("Host name must contain 1 to 80 valid characters without control or formatting characters.");
                 Room = room.Text.Trim();
-                if (Room.Length > 80) throw new ArgumentException("Room title must be at most 80 characters.");
-                foreach (char c in Room) if (Char.IsControl(c)) throw new ArgumentException("Room title cannot contain control characters.");
+                if (!DiscoveryService.IsValidLabel(Room, false)) throw new ArgumentException("Room title must contain at most 80 valid characters without control or formatting characters.");
             }
             else
             {

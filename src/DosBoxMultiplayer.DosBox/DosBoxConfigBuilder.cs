@@ -21,9 +21,9 @@ namespace DosBoxMultiplayer.DosBox
             _games = games;
         }
 
-        public string Build(LauncherSettings settings, GameProfile profile, LaunchMode mode, string address, int port)
+        public string Build(LauncherSettings settings, GameProfile profile, LaunchMode mode, string address, int port, string executable)
         {
-            Validate(settings, profile, mode, address, port);
+            Validate(settings, profile, mode, address, port, executable);
             string installDirectory = _games.ResolveDirectory(profile.InstallDirectory);
             if (!Directory.Exists(installDirectory))
                 throw new DirectoryNotFoundException("The game installation directory does not exist: " + installDirectory);
@@ -72,8 +72,14 @@ namespace DosBoxMultiplayer.DosBox
             return configPath;
         }
 
+        internal static string ResolveDosBoxPath(LauncherSettings settings, string launcherDirectory)
+        {
+            string portableDirectory = Path.Combine(launcherDirectory, "dosbox");
+            return Directory.Exists(portableDirectory) ? Path.Combine(portableDirectory, "dosbox.exe") : settings.DosBoxPath;
+        }
+
         private static void Validate(LauncherSettings settings, GameProfile profile, LaunchMode mode,
-            string address, int port)
+            string address, int port, string executable)
         {
             if (settings == null)
                 throw new ArgumentNullException("settings");
@@ -85,9 +91,9 @@ namespace DosBoxMultiplayer.DosBox
             Validation.ValidateSettings(settings);
             Validation.ValidateProfile(profile);
 
-            if (String.IsNullOrWhiteSpace(settings.DosBoxPath) || !File.Exists(settings.DosBoxPath))
-                throw new FileNotFoundException("The configured DOSBox executable was not found.", settings.DosBoxPath);
-            EnsureAscii(settings.DosBoxPath, "DOSBox executable path");
+            if (String.IsNullOrWhiteSpace(executable) || !File.Exists(executable))
+                throw new FileNotFoundException("The DOSBox executable was not found: " + executable, executable);
+            EnsureAscii(executable, "DOSBox executable path");
             if (settings.BaseConfigPath != null && settings.BaseConfigPath.Trim().Length != 0 &&
                 !File.Exists(settings.BaseConfigPath))
                 throw new FileNotFoundException("The configured base DOSBox configuration was not found.",

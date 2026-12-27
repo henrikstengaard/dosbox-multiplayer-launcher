@@ -20,7 +20,7 @@ namespace DosBoxMultiplayer.Network
             return b[0] != 0 && b[0] != 127 && b[0] < 224 && !(b[0] == 255 && b[1] == 255 && b[2] == 255 && b[3] == 255);
         }
 
-        private static bool Label(string value, bool required)
+        internal static bool Label(string value, bool required)
         {
             if (String.IsNullOrEmpty(value)) return !required;
             if (value.Length > 80) return false;

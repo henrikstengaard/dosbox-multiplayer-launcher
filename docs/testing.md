@@ -11,8 +11,14 @@ files and nested utilities; selections append commands without losing custom
 arguments. Change the game folder field and reopen a dropdown to verify it
 refreshes. Move the whole launcher folder, launch from a different working
 directory, and confirm profiles load and DOSBox mounts the relocated game.
-Repeat with and without `--portable`; only settings/log/run storage should
-change. Confirm invalid folder paths and filesystem permission errors are
+Repeat with and without `--portable`; only log/run storage should change.
+Check that settings are saved beside the executable and legacy settings are
+imported when the new file is absent. Test with `dosbox/dosbox.exe`, without
+the `dosbox` directory (using the configured path), and with the directory
+present but its executable missing. Verify the editable host name defaults to
+the current username and appears to clients; check Join with and without a
+selected session, and that Stop session is enabled only while hosting.
+Confirm invalid folder paths and filesystem permission errors are
 reported rather than silently ignored.
 
 For an optional local UDP socket test, run `src\DosBoxMultiplayer.Network\Tests\bin\x86\Release\DiscoveryTests.exe --network`. It requires an active non-loopback IPv4 adapter. Broadcast delivery and multiplayer still need two separate machines or VMs.

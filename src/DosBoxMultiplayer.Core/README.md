@@ -1,13 +1,14 @@
 # Core storage contract
 
-`DataStore(root, launcherDirectory)` uses `root/settings.xml` and
+`DataStore(root, launcherDirectory)` uses `launcherDirectory/settings.xml` and
 `launcherDirectory/profiles/<record-guid>.xml`. Its `Games` library resolves
 game folder names under `launcherDirectory/games`, never against the current
 working directory.
 The XML roots are `LauncherSettings` and `GameProfile`, with required
 `schemaVersion="1"`; command arrays contain `Command` elements as in the
 top-level README. Missing settings return defaults; malformed or invalid
-existing files raise `InvalidDataException`. I/O errors are propagated.
+existing files raise `InvalidDataException`. When the launcher settings file is
+absent, an existing `root/settings.xml` is imported once. I/O errors are propagated.
 
 `SaveProfile` assigns a GUID when `RecordId` is empty and updates the record
 with that GUID otherwise. Multiple records may share a game `Id`.

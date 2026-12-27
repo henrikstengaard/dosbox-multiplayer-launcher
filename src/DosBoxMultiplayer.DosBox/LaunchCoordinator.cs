@@ -13,18 +13,22 @@ namespace DosBoxMultiplayer.DosBox
     {
         private readonly object _gate = new object();
         private readonly string _dataRoot;
+        private readonly string _launcherDirectory;
         private RunContext _activeRun;
         private bool _disposed;
 
         private readonly GameLibrary _games;
 
-        public LaunchCoordinator(string dataRoot, GameLibrary games)
+        public LaunchCoordinator(string dataRoot, string launcherDirectory, GameLibrary games)
         {
             if (String.IsNullOrWhiteSpace(dataRoot))
                 throw new ArgumentException("A writable application data directory is required.", "dataRoot");
             if (games == null) throw new ArgumentNullException("games");
+            if (String.IsNullOrWhiteSpace(launcherDirectory))
+                throw new ArgumentException("A launcher directory is required.", "launcherDirectory");
 
             _dataRoot = Path.GetFullPath(dataRoot);
+            _launcherDirectory = Path.GetFullPath(launcherDirectory);
             _games = games;
             try
             {
@@ -79,14 +83,15 @@ namespace DosBoxMultiplayer.DosBox
                 Directory.CreateDirectory(runDirectory);
 
                 DosBoxConfigBuilder builder = new DosBoxConfigBuilder(runDirectory, _games);
-                string configPath = builder.Build(settings, profile, mode, address, port);
+                string executable = DosBoxConfigBuilder.ResolveDosBoxPath(settings, _launcherDirectory);
+                string configPath = builder.Build(settings, profile, mode, address, port, executable);
                 if (mode == LaunchMode.Host)
                     CheckUdpPortAvailable(port);
                 Process process = new Process();
                 process.StartInfo = new ProcessStartInfo();
-                process.StartInfo.FileName = Path.GetFullPath(settings.DosBoxPath);
+                process.StartInfo.FileName = Path.GetFullPath(executable);
                 process.StartInfo.Arguments = "-conf " + QuoteArgument(configPath);
-                process.StartInfo.WorkingDirectory = Path.GetDirectoryName(Path.GetFullPath(settings.DosBoxPath));
+                process.StartInfo.WorkingDirectory = Path.GetDirectoryName(Path.GetFullPath(executable));
                 process.StartInfo.UseShellExecute = false;
                 process.StartInfo.CreateNoWindow = false;
                 process.EnableRaisingEvents = true;

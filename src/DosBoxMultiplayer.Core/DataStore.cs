@@ -11,12 +11,14 @@ namespace DosBoxMultiplayer.Core
     {
         private const long MaximumXmlCharacters = 1024 * 1024;
         private readonly string root;
+        private readonly string settingsPath;
 
         public DataStore(string root, string launcherDirectory)
         {
             if (String.IsNullOrEmpty(root)) throw new ArgumentException("A data directory is required.", "root");
             if (String.IsNullOrEmpty(launcherDirectory)) throw new ArgumentException("A launcher directory is required.", "launcherDirectory");
             this.root = Path.GetFullPath(root);
+            settingsPath = Path.GetFullPath(Path.Combine(launcherDirectory, "settings.xml"));
             ProfilesDirectory = Path.GetFullPath(Path.Combine(launcherDirectory, "profiles"));
             Games = new GameLibrary(Path.Combine(launcherDirectory, "games"));
         }
@@ -36,18 +38,22 @@ namespace DosBoxMultiplayer.Core
 
         public LauncherSettings LoadSettings()
         {
-            string path = Path.Combine(root, "settings.xml");
+            string path = settingsPath;
+            string legacyPath = Path.Combine(root, "settings.xml");
+            bool migrate = !File.Exists(path) && File.Exists(legacyPath);
+            if (migrate) path = legacyPath;
             if (!File.Exists(path)) return new LauncherSettings();
             LauncherSettings settings = ReadXml<LauncherSettings>(path, "LauncherSettings");
             try { Validation.ValidateSettings(settings); }
             catch (ArgumentException ex) { throw new InvalidDataException("Invalid settings in " + path + ": " + ex.Message, ex); }
+            if (migrate) SaveSettings(settings);
             return settings;
         }
 
         public void SaveSettings(LauncherSettings settings)
         {
             Validation.ValidateSettings(settings);
-            WriteXml(Path.Combine(root, "settings.xml"), settings);
+            WriteXml(settingsPath, settings);
         }
 
         public List<GameProfile> LoadProfiles()

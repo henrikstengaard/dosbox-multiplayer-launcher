@@ -9,14 +9,14 @@ Target milestone: v1.0 — Windows XP-compatible LAN multiplayer launcher
 ## Getting started
 
 1. Install .NET Framework 4.0 and DOSBox 0.74-3 separately, and extract the release ZIP to a writable folder.
-2. Run `DosBoxMultiplayer.exe`. Use **Settings** to select the DOSBox executable and, optionally, a base configuration. The launcher's generated configuration replaces the base file's `[autoexec]`; move any commands you need into the game profile.
+2. Run `DosBoxMultiplayer.exe`. Put a portable DOSBox installation in `dosbox` beside the launcher, including `dosbox.exe`, or use **Settings** to select a separately installed executable. If the `dosbox` folder exists, it takes precedence and must contain `dosbox.exe`. Optionally select a base configuration. The launcher's generated configuration replaces the base file's `[autoexec]`; move any commands you need into the game profile.
 3. Install each game in its own folder under `games` beside the launcher, then choose **Games > Scan games folder**. The scan adds profiles only for folders without one, guessing the main executable and recognizable setup/host/client utilities. Edit each profile to review the guesses; empty or unrecognized folders may need commands entered manually. The dropdown beside each command type lists `.exe`, `.com`, and `.bat` files, including files in subfolders, and appends the selected executable (with a directory change when needed). Existing commands and arguments remain editable.
 4. Alternatively, add a profile or import an example from `templates`. Enter only the game's folder name (for example, `Duke3D`), not an absolute path. Templates are examples, not verified game support. Review all imported commands before use.
-5. Select a local profile and choose **Single-player**, **Setup**, or **Host**. For a LAN session, the host and client must also use the game's own multiplayer setup. Clients can select an advertised session or use **Join by IP** with a local profile.
+5. Select a local profile and choose **Single-player**, **Setup**, **Host**, or **Join**. The host name defaults to your current username and can be edited. Join uses the selected LAN session, or opens manual join if none is selected. Only the host can use **Stop session**. For a LAN session, the host and client must also use the game's own multiplayer setup.
 
 The host and clients must use the same discovery UDP port and compatible game versions. Open the selected discovery and IPX UDP ports on the trusted LAN only. An advertised session does not establish that IPX or the game is ready. Manual join can work when broadcast is blocked. Do not expose this unauthenticated service or an XP machine to the Internet.
 
-Profiles always live in `profiles` beside the executable, and games in `games` there. Both folders are created at startup and must be writable. Move the launcher, profiles and games together to retain their relative locations. Settings, logs, and temporary run data normally live in `%LOCALAPPDATA%\DosBoxMultiplayerLauncher`; pass `--portable` to put these in `data` beside the executable too. DOSBox, the .NET runtime, and game files are not included.
+Settings live in `settings.xml` beside the executable, profiles in `profiles`, and games in `games`. These locations must be writable. Move the launcher, settings, profiles, games and optional `dosbox` folder together to retain their relative locations. If no settings file exists beside the launcher, settings from the previous data directory are imported automatically. Logs and temporary run data normally live in `%LOCALAPPDATA%\DosBoxMultiplayerLauncher`; pass `--portable` to put these in `data` beside the executable instead. DOSBox, the .NET runtime, and game files are not included.
 
 To migrate an older installation, copy its GUID-named profile XML files from the old data directory into `profiles`, move each game's files into `games/<folder>`, and change each XML `InstallDirectory` to just `<folder>`. Absolute installation paths are no longer accepted. Keep existing edited profiles when updating; bundled examples are now in `templates` to avoid mixing templates with active profiles. Scanning never overwrites an existing profile, matches folder names case-insensitively, and does not infer game-specific multiplayer arguments. Linked game directories are not supported.
 
@@ -97,7 +97,7 @@ Use a resizable classic desktop layout suitable for 800x600 and 1024x768 screens
 | Doom II                        | Title / profile / local path      |
 | Duke Nukem 3D                  | Game and networking options       |
 | Warcraft II                    | [Single-player] [Host game...]     |
-| [Add] [Edit] [Remove]           | [Stop session]                    |
+| [Add] [Edit] [Remove]           | [Join...] [Stop session]          |
 +--------------------------------+------------------------------------+
 | Available LAN sessions                                               |
 | Game                Host         Address           Port    Status   |
@@ -112,7 +112,7 @@ Dialogs:
 
 - **Settings:** DOSBox executable, optional base configuration, discovery port, default IPX port, network adapter selection (automatic by default), log location.
 - **Edit game:** ID, title, version label, installation folder, DOS launch commands for each mode, optional setup command and profile-level settings.
-- **Host game:** selected profile, port, optional room title; show host name and reachable LAN addresses. Warn if another active session exists.
+- **Host game:** selected profile, port, editable host name (defaulting to the current username), optional room title and reachable LAN addresses. Warn if another active session exists.
 - **Join by IP:** local profile, literal IPv4 address or locally resolvable host name, UDP port.
 - **Join discovered session:** select a matching local profile; show version mismatch warning and require confirmation where appropriate. If missing, allow adding or selecting a local profile. Never download or execute data supplied by the remote host.
 
@@ -179,7 +179,7 @@ No network/launcher logic in Windows Forms event handlers beyond calling applica
 
 ## 6. Persistence and game profiles
 
-Store active profiles in `profiles` and installed games in `games` beside the executable, independently of the working directory or `--portable` flag. Store settings, logs and temporary run data under `%LOCALAPPDATA%\DosBoxMultiplayerLauncher\`, or in `data` beside the executable with `--portable`. If a required location is not writable, report an error rather than writing to an unexpected folder.
+Store settings in `settings.xml`, active profiles in `profiles` and installed games in `games` beside the executable, independently of the working directory or `--portable` flag. Store logs and temporary run data under `%LOCALAPPDATA%\DosBoxMultiplayerLauncher\`, or in `data` beside the executable with `--portable`. If a required location is not writable, report an error rather than writing to an unexpected folder.
 
 Load shipped examples from `templates` on demand into the active profile folder. Do not overwrite edited profiles when updating the application. Do not commit machine-specific settings, active profiles or commercial game assets to Git.
 
