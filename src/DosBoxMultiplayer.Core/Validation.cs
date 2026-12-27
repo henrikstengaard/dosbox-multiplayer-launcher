@@ -56,6 +56,49 @@ namespace DosBoxMultiplayer.Core
             ValidateCommands(profile.HostCommands, "Host commands");
             ValidateCommands(profile.ClientCommands, "Client commands");
             ValidateCommands(profile.SetupCommands, "Setup commands");
+            ValidateDosBoxOptions(profile.DosBoxOptions);
+        }
+
+        private static void ValidateDosBoxOptions(string options)
+        {
+            if (String.IsNullOrEmpty(options)) return;
+            if (options.Length > 16384)
+                throw new ArgumentException("DOSBox options cannot exceed 16384 characters.");
+
+            string[] lines = options.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            string section = null;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Length > 1024)
+                    throw new ArgumentException("A DOSBox option line cannot exceed 1024 characters.");
+                foreach (char c in lines[i])
+                    if ((c < 32 && c != '\t') || c > 126)
+                        throw new ArgumentException("DOSBox options must contain printable ASCII text.");
+
+                string line = lines[i].Trim();
+                if (line.Length == 0 || line.StartsWith(";", StringComparison.Ordinal) ||
+                    line.StartsWith("#", StringComparison.Ordinal))
+                    continue;
+
+                if (line[0] == '[')
+                {
+                    if (line.Length < 3 || line[line.Length - 1] != ']' ||
+                        line.IndexOf('[', 1) >= 0 || line.IndexOf(']') != line.Length - 1)
+                        throw new ArgumentException("DOSBox option sections must use [section] syntax.");
+                    section = line.Substring(1, line.Length - 2).Trim();
+                    if (section.Length == 0)
+                        throw new ArgumentException("DOSBox option section names cannot be empty.");
+                    if (String.Equals(section, "autoexec", StringComparison.OrdinalIgnoreCase) ||
+                        String.Equals(section, "ipx", StringComparison.OrdinalIgnoreCase))
+                        throw new ArgumentException("DOSBox options cannot define [autoexec] or [ipx], which are managed by the launcher.");
+                }
+                else
+                {
+                    int equals = line.IndexOf('=');
+                    if (section == null || equals <= 0 || line.Substring(0, equals).Trim().Length == 0)
+                        throw new ArgumentException("DOSBox options must be key=value entries inside a [section].");
+                }
+            }
         }
 
         internal static void ValidateGameFolder(string folder)

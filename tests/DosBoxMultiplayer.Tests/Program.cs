@@ -19,6 +19,7 @@ namespace DosBoxMultiplayer.Tests
             try
             {
                 Run("profile persistence and XML validation", ProfilePersistence);
+                Run("shipped game profile templates", GameTemplates);
                 Run("settings location and migration", SettingsPersistence);
                 Run("game scanning and executable discovery", GameScanning);
                 Run("DOSBox configuration generation", Configuration);
@@ -45,14 +46,16 @@ namespace DosBoxMultiplayer.Tests
             return new GameProfile { RecordId = Guid.NewGuid().ToString(), Id = "test-game", Title = "Test game",
                 GameVersion = "1", InstallDirectory = "Test Game", Protocol = "Ipx",
                 SinglePlayerCommands = new string[] { "GAME.EXE" }, HostCommands = new string[] { "HOST.EXE" },
-                ClientCommands = new string[] { "JOIN.EXE" }, SetupCommands = new string[] { "SETUP.EXE" } };
+                ClientCommands = new string[] { "JOIN.EXE" }, SetupCommands = new string[] { "SETUP.EXE" },
+                DosBoxOptions = "[cpu]\ncycles=max\n[sblaster]\nsbtype=sb16" };
         }
         private static void ProfilePersistence()
         {
             DataStore store = new DataStore(Path.Combine(root, "store"), root);
             GameProfile p = Profile();
             store.SaveProfile(p);
-            Check(store.LoadProfiles().Count == 1 && store.LoadProfiles()[0].Id == p.Id, "Profile did not round-trip.");
+            Check(store.LoadProfiles().Count == 1 && store.LoadProfiles()[0].Id == p.Id &&
+                store.LoadProfiles()[0].DosBoxOptions == p.DosBoxOptions, "Profile did not round-trip.");
             p.Title = "Changed";
             store.SaveProfile(p);
             Check(store.LoadProfiles()[0].Title == "Changed", "Profile update failed.");
@@ -68,7 +71,8 @@ namespace DosBoxMultiplayer.Tests
             string template = Path.Combine(root, "template.xml");
             File.WriteAllText(template, "<GameProfile schemaVersion=\"1\"><Id>sample</Id><Title>Sample</Title><InstallDirectory></InstallDirectory><Protocol>Ipx</Protocol><SinglePlayerCommands><Command>GAME.EXE</Command></SinglePlayerCommands></GameProfile>");
             GameProfile imported = store.ReadTemplate(template);
-            Check(String.IsNullOrEmpty(imported.InstallDirectory) && store.LoadProfiles().Count == 0, "Template should be reviewed before saving.");
+            Check(String.IsNullOrEmpty(imported.InstallDirectory) && String.IsNullOrEmpty(imported.DosBoxOptions) &&
+                store.LoadProfiles().Count == 0, "Template defaults or review-before-saving behavior changed.");
             imported.InstallDirectory = "Test Game";
             store.SaveProfile(imported);
             Check(store.LoadProfiles().Count == 1, "Reviewed template was not saved.");
@@ -77,6 +81,13 @@ namespace DosBoxMultiplayer.Tests
                 p.InstallDirectory = invalid;
                 Reject(delegate { store.SaveProfile(p); }, "Invalid game folder accepted: " + invalid);
             }
+            p.InstallDirectory = "Test Game";
+            p.DosBoxOptions = "[autoexec]\nexit";
+            Reject(delegate { store.SaveProfile(p); }, "Profile options must not override launcher autoexec commands.");
+            p.DosBoxOptions = "[ipx]\nipx=false";
+            Reject(delegate { store.SaveProfile(p); }, "Profile options must not override launcher IPX settings.");
+            p.DosBoxOptions = "cycles=max";
+            Reject(delegate { store.SaveProfile(p); }, "Profile options must be grouped into INI sections.");
         }
 
         private static void GameScanning()
@@ -141,6 +152,37 @@ namespace DosBoxMultiplayer.Tests
                 "cd \\TOOLS|\"SET SOUND.COM\"", "Nested executable commands do not quote spaces correctly.");
         }
 
+        private static void GameTemplates()
+        {
+            string directory = Path.Combine(Environment.CurrentDirectory, "templates");
+            string[] files = new string[] {
+                "blood.xml", "command-and-conquer.xml", "descent.xml", "descent-2.xml", "doom.xml",
+                "doom2.xml", "duke3d.xml", "heretic.xml", "hexen.xml", "red-alert.xml",
+                "rise-of-the-triad.xml", "shadow-warrior.xml", "warcraft2.xml"
+            };
+            string[] ids = new string[] {
+                "blood", "command-and-conquer", "descent", "descent-2", "doom", "doom2",
+                "duke-nukem-3d", "heretic", "hexen", "red-alert", "rise-of-the-triad",
+                "shadow-warrior", "warcraft2"
+            };
+            string[] years = new string[] {
+                "1997", "1995", "1995", "1996", "1993", "1994", "1996", "1994", "1995",
+                "1996", "1994", "1997", "1995"
+            };
+            DataStore store = new DataStore(Path.Combine(root, "template-store"), root);
+            for (int i = 0; i < files.Length; i++)
+            {
+                string path = Path.Combine(directory, files[i]);
+                Check(File.Exists(path), "Missing game template: " + files[i]);
+                GameProfile profile = store.ReadTemplate(path);
+                Check(profile.Id == ids[i] && profile.Title.Contains(years[i]) &&
+                    !String.IsNullOrEmpty(profile.GameVersion) && profile.Protocol == "Ipx" &&
+                    profile.SinglePlayerCommands.Length > 0 && profile.HostCommands.Length > 0 &&
+                    profile.ClientCommands.Length > 0 && String.IsNullOrEmpty(profile.InstallDirectory),
+                    "Invalid or incomplete game template: " + files[i]);
+            }
+        }
+
         private static void SettingsPersistence()
         {
             string data = Path.Combine(root, "legacy-data");
@@ -188,7 +230,8 @@ namespace DosBoxMultiplayer.Tests
             settings.DosBoxPath = "";
             string config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.Host, null, 21300, portableExecutable));
             Check(config.Contains("mount c \"" + game + "\""), "The game was not mounted from the launcher-relative games directory.");
-            Check(config.Contains("cycles=3000") && config.Contains("ipx=true") && config.Contains("ipxnet startserver 21300"), "Host settings missing.");
+            Check(config.Contains("cycles=max") && !config.Contains("cycles=3000") && config.Contains("sbtype=sb16") &&
+                config.Contains("ipx=true") && config.Contains("ipxnet startserver 21300"), "Host settings missing.");
             Check(config.Contains("HOST.EXE") && !config.Contains("BADCOMMAND") && !config.Contains("SETUP.EXE"), "Unexpected host commands.");
             config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.Client, "192.168.1.3", 21300, portableExecutable));
             Check(config.Contains("ipxnet connect 192.168.1.3 21300") && config.Contains("JOIN.EXE"), "Client settings missing.");

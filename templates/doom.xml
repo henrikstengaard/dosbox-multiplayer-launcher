@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>doom</Id>
+  <Title>Doom (1993) (unverified template)</Title>
+  <GameVersion>1.9 (The Ultimate Doom)</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>DOOM.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>DOOM.EXE</Command></HostCommands>
+  <ClientCommands><Command>DOOM.EXE</Command></ClientCommands>
+  <SetupCommands><Command>SETUP.EXE</Command></SetupCommands>
+</GameProfile>

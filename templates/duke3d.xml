@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <GameProfile schemaVersion="1">
   <Id>duke-nukem-3d</Id>
-  <Title>Duke Nukem 3D (unverified template)</Title>
-  <GameVersion></GameVersion>
+  <Title>Duke Nukem 3D (1996) (unverified template)</Title>
+  <GameVersion>Atomic Edition 1.5</GameVersion>
   <InstallDirectory />
   <Protocol>Ipx</Protocol>
   <SinglePlayerCommands><Command>DUKE3D.EXE</Command></SinglePlayerCommands>

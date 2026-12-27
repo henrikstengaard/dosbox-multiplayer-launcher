@@ -11,7 +11,7 @@ Target milestone: v1.0 — Windows XP-compatible LAN multiplayer launcher
 1. Install .NET Framework 4.0 and DOSBox 0.74-3 separately, and extract the release ZIP to a writable folder.
 2. Run `DosBoxMultiplayer.exe`. Put a portable DOSBox installation in `dosbox` beside the launcher, including `dosbox.exe`, or use **Settings** to select a separately installed executable. If the `dosbox` folder exists, it takes precedence and must contain `dosbox.exe`. Optionally select a base configuration. The launcher's generated configuration replaces the base file's `[autoexec]`; move any commands you need into the game profile.
 3. Install each game in its own folder under `games` beside the launcher, then choose **Games > Scan games folder**. The scan adds profiles only for folders without one, guessing the main executable and recognizable setup/host/client utilities. Edit each profile to review the guesses; empty or unrecognized folders may need commands entered manually. The dropdown beside each command type lists `.exe`, `.com`, and `.bat` files, including files in subfolders, and appends the selected executable (with a directory change when needed). Existing commands and arguments remain editable.
-4. Alternatively, add a profile or import an example from `templates`. Enter only the game's folder name (for example, `Duke3D`), not an absolute path. Templates are examples, not verified game support. Review all imported commands before use.
+4. Alternatively, add a profile or import an example from `templates`. Enter only the game's folder name (for example, `Duke3D`), not an absolute path. Templates are unverified starting points; their version labels are defaults, not automatically detected from game files. Profiles also accept custom DOSBox options as INI sections and `key=value` lines; the launcher reserves `[ipx]` and `[autoexec]`. Check the installed edition and review all imported commands before use.
 5. Select a local profile and choose **Single-player**, **Setup**, **Host**, or **Join**. The host name defaults to your current username and can be edited. Join uses the selected LAN session, or opens manual join if none is selected. Only the host can use **Stop session**. For a LAN session, the host and client must also use the game's own multiplayer setup.
 
 The host and clients must use the same discovery UDP port and compatible game versions. Open the selected discovery and IPX UDP ports on the trusted LAN only. An advertised session does not establish that IPX or the game is ready. Manual join can work when broadcast is blocked. Do not expose this unauthenticated service or an XP machine to the Internet.
@@ -142,8 +142,18 @@ dosbox-multiplayer-launcher/
     DosBoxMultiplayer.Tests/       # dependency-free console test runner
     fixtures/                     # synthetic config files and packet fixtures
   templates/                      # example profile templates
+    blood.xml
+    command-and-conquer.xml
+    descent.xml
+    descent-2.xml
+    doom.xml
     doom2.xml
     duke3d.xml
+    heretic.xml
+    hexen.xml
+    red-alert.xml
+    rise-of-the-triad.xml
+    shadow-warrior.xml
     warcraft2.xml
   scripts/
     build.cmd

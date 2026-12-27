@@ -36,6 +36,7 @@ namespace DosBoxMultiplayer.DosBox
 
             List<string> lines = ReadBaseConfig(settings.BaseConfigPath);
             List<ConfigSection> sections = ParseSections(lines);
+            ApplyProfileOptions(sections, profile.DosBoxOptions);
             ConfigSection ipx = GetOrCreate(sections, "ipx");
             ipx.SetValue("ipx", mode == LaunchMode.Host || mode == LaunchMode.Client ? "true" : "false");
 
@@ -229,6 +230,38 @@ namespace DosBoxMultiplayer.DosBox
                 }
             }
             return result;
+        }
+
+        private static void ApplyProfileOptions(List<ConfigSection> sections, string options)
+        {
+            if (String.IsNullOrEmpty(options)) return;
+            string[] lines = options.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            ConfigSection current = null;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string trimmed = lines[i].Trim();
+                if (trimmed.Length == 0 || trimmed.StartsWith("#", StringComparison.Ordinal) ||
+                    trimmed.StartsWith(";", StringComparison.Ordinal))
+                {
+                    if (current != null) current.Lines.Add(lines[i]);
+                    continue;
+                }
+
+                if (trimmed[0] == '[')
+                {
+                    string name = trimmed.Substring(1, trimmed.Length - 2).Trim();
+                    current = FindSection(sections, name);
+                    if (current == null)
+                    {
+                        current = new ConfigSection(name);
+                        sections.Add(current);
+                    }
+                }
+                else
+                {
+                    current.AddBaseLine(lines[i]);
+                }
+            }
         }
 
         private static List<ConfigSection> ParseSections(List<string> lines)

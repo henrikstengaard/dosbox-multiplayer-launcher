@@ -121,7 +121,7 @@ namespace DosBoxMultiplayer.WinForms
     internal sealed class ProfileDialog : EditorDialog
     {
         private readonly GameProfile profile;
-        private readonly TextBox id, title, version, path, single, host, client, setup;
+        private readonly TextBox id, title, version, path, single, host, client, setup, dosBoxOptions;
         private readonly CheckBox autoExit;
         private readonly GameLibrary library;
         public ProfileDialog(GameProfile value, GameLibrary library) : base("Edit game")
@@ -136,6 +136,7 @@ namespace DosBoxMultiplayer.WinForms
             host = CommandField("Host commands", value.HostCommands);
             client = CommandField("Client commands", value.ClientCommands);
             setup = CommandField("Setup commands", value.SetupCommands);
+            dosBoxOptions = Field("DOSBox options (INI)", value.DosBoxOptions, true);
             autoExit = new CheckBox();
             autoExit.Text = "Exit DOSBox after commands";
             autoExit.Checked = value.AutoExit;
@@ -194,6 +195,7 @@ namespace DosBoxMultiplayer.WinForms
             updated.HostCommands = Lines(host);
             updated.ClientCommands = Lines(client);
             updated.SetupCommands = Lines(setup);
+            updated.DosBoxOptions = dosBoxOptions.Text;
             updated.AutoExit = autoExit.Checked;
             Validation.ValidateProfile(updated);
             profile.Id = updated.Id;
@@ -205,6 +207,7 @@ namespace DosBoxMultiplayer.WinForms
             profile.HostCommands = updated.HostCommands;
             profile.ClientCommands = updated.ClientCommands;
             profile.SetupCommands = updated.SetupCommands;
+            profile.DosBoxOptions = updated.DosBoxOptions;
             profile.AutoExit = updated.AutoExit;
         }
     }

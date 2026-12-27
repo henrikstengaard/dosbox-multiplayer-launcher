@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>descent-2</Id>
+  <Title>Descent II (1996) (unverified template)</Title>
+  <GameVersion>1.2</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>D2.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>D2.EXE</Command></HostCommands>
+  <ClientCommands><Command>D2.EXE</Command></ClientCommands>
+</GameProfile>
