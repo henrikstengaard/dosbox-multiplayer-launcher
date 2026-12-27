@@ -19,6 +19,7 @@ namespace DosBoxMultiplayer.WinForms
         private readonly ListBox games = new ListBox();
         private readonly ListView sessions = new ListView();
         private readonly Label details = new Label();
+        private readonly PictureBox screenshot = new PictureBox();
         private readonly ToolStripStatusLabel status = new ToolStripStatusLabel();
         private readonly Timer hostTimer = new Timer();
         private Button stopButton;
@@ -89,9 +90,19 @@ namespace DosBoxMultiplayer.WinForms
             GroupBox detailGroup = new GroupBox();
             detailGroup.Text = "Selected game";
             detailGroup.Dock = DockStyle.Fill;
+            TableLayoutPanel detailContent = new TableLayoutPanel();
+            detailContent.Dock = DockStyle.Fill;
+            detailContent.RowCount = 2;
+            detailContent.ColumnCount = 1;
+            detailContent.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            detailContent.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
             details.Dock = DockStyle.Fill;
             details.Padding = new Padding(8);
-            detailGroup.Controls.Add(details);
+            screenshot.Dock = DockStyle.Fill;
+            screenshot.SizeMode = PictureBoxSizeMode.Zoom;
+            detailContent.Controls.Add(details, 0, 0);
+            detailContent.Controls.Add(screenshot, 0, 1);
+            detailGroup.Controls.Add(detailContent);
             FlowLayoutPanel gameButtons = Buttons(new string[] { "Single-player", "Setup", "Host...", "Join...", "Stop session" },
                 new EventHandler[] { delegate { StartSelected(LaunchMode.SinglePlayer, null, 0, null, null); },
                     delegate { StartSelected(LaunchMode.Setup, null, 0, null, null); }, delegate { HostGame(); },
@@ -167,6 +178,21 @@ namespace DosBoxMultiplayer.WinForms
             details.Text = p == null ? "Scan the games folder, or add or import a profile." :
                 p.Title + "\r\nID: " + p.Id + "\r\nVersion: " + p.GameVersion + "\r\nFolder: " + p.InstallDirectory +
                 "\r\n\r\nNetwork play may require configuring the game itself.";
+            Image previous = screenshot.Image;
+            screenshot.Image = null;
+            if (previous != null) previous.Dispose();
+            if (p == null) return;
+            string path = Path.Combine(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "screenshots"), p.Id + ".png");
+            if (!File.Exists(path)) return;
+            try
+            {
+                using (Image image = Image.FromFile(path))
+                    screenshot.Image = new Bitmap(image);
+            }
+            catch (IOException ex) { ShowError(ex); }
+            catch (UnauthorizedAccessException ex) { ShowError(ex); }
+            catch (ArgumentException ex) { ShowError(ex); }
+            catch (OutOfMemoryException ex) { ShowError(new InvalidDataException("Could not load screenshot: " + path, ex)); }
         }
         private bool Idle()
         {
@@ -408,6 +434,7 @@ namespace DosBoxMultiplayer.WinForms
             if (starting) { e.Cancel = true; MessageBox.Show(this, "Wait for DOSBox startup to finish before closing."); return; }
             if (launcher.IsRunning && MessageBox.Show(this, "Close the DOSBox process started by this launcher and exit?", Text, MessageBoxButtons.YesNo) != DialogResult.Yes) { e.Cancel = true; return; }
             closing = true;
+            if (screenshot.Image != null) { screenshot.Image.Dispose(); screenshot.Image = null; }
             try { StopAdvertising(); launcher.Dispose(); if (discovery != null) discovery.Dispose(); }
             catch (Exception ex) { ShowError(ex); }
         }

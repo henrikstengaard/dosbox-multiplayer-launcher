@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>death-rally</Id>
+  <Title>Death Rally (1996) (unverified template)</Title>
+  <GameVersion>1.0</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>RALLY.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>RALLY.EXE</Command></HostCommands>
+  <ClientCommands><Command>RALLY.EXE</Command></ClientCommands>
+  <SetupCommands><Command>SETUP.EXE</Command></SetupCommands>
+</GameProfile>

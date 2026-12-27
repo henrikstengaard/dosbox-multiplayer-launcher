@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>carmageddon</Id>
+  <Title>Carmageddon (1997) (unverified template)</Title>
+  <GameVersion>1.0</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>CARM.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>CARM.EXE</Command></HostCommands>
+  <ClientCommands><Command>CARM.EXE</Command></ClientCommands>
+  <SetupCommands><Command>SETUP.EXE</Command></SetupCommands>
+</GameProfile>

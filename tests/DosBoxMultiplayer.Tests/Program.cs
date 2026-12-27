@@ -123,12 +123,16 @@ namespace DosBoxMultiplayer.Tests
             GameProfile added = profiles.Find(delegate(GameProfile p) { return p.Id == "doom2"; });
             Check(added != null && added.InstallDirectory == "DOOM2" && added.SinglePlayerCommands[0] == "DOOM2.ExE",
                 "Scan did not pick the executable matching the folder.");
+            Check(added.GameVersion == "1.0" &&
+                profiles.Find(delegate(GameProfile p) { return p.Id == "empty"; }).GameVersion == "1.0",
+                "Scanned profiles must default to version 1.0.");
             Check(String.Join("|", added.SetupCommands) == @"cd \UTILS|SETUP.Com" &&
                 added.HostCommands[0] == "HOST.Bat" && String.Join("|", added.ClientCommands) == @"cd \UTILS|JOIN.EXE",
                 "Scan did not select the setup and multiplayer utilities.");
             Check(profiles.Find(delegate(GameProfile p) { return p.Id == "empty"; }).SinglePlayerCommands.Length == 0,
                 "An empty game folder should have a profile with no guessed commands.");
-            Check(profiles.Find(delegate(GameProfile p) { return p.RecordId == existing.RecordId; }).Title == existing.Title,
+            GameProfile unchanged = profiles.Find(delegate(GameProfile p) { return p.RecordId == existing.RecordId; });
+            Check(unchanged.Title == existing.Title && unchanged.GameVersion == existing.GameVersion,
                 "Scan modified an existing profile.");
             GameProfile guessed = profiles.Find(delegate(GameProfile p) { return p.Id == "other-game"; });
             Check(guessed.SinglePlayerCommands[0] == "PLAY.BAT" && guessed.SetupCommands[0] == "SETUP.EXE" &&
@@ -156,17 +160,17 @@ namespace DosBoxMultiplayer.Tests
         {
             string directory = Path.Combine(Environment.CurrentDirectory, "templates");
             string[] files = new string[] {
-                "blood.xml", "command-and-conquer.xml", "descent.xml", "descent-2.xml", "doom.xml",
+                "blood.xml", "carmageddon.xml", "command-and-conquer.xml", "death-rally.xml", "descent.xml", "descent-2.xml", "doom.xml",
                 "doom2.xml", "duke3d.xml", "heretic.xml", "hexen.xml", "red-alert.xml",
                 "rise-of-the-triad.xml", "shadow-warrior.xml", "warcraft2.xml"
             };
             string[] ids = new string[] {
-                "blood", "command-and-conquer", "descent", "descent-2", "doom", "doom2",
+                "blood", "carmageddon", "command-and-conquer", "death-rally", "descent", "descent-2", "doom", "doom2",
                 "duke-nukem-3d", "heretic", "hexen", "red-alert", "rise-of-the-triad",
                 "shadow-warrior", "warcraft2"
             };
             string[] years = new string[] {
-                "1997", "1995", "1995", "1996", "1993", "1994", "1996", "1994", "1995",
+                "1997", "1997", "1995", "1996", "1995", "1996", "1993", "1994", "1996", "1994", "1995",
                 "1996", "1994", "1997", "1995"
             };
             DataStore store = new DataStore(Path.Combine(root, "template-store"), root);
