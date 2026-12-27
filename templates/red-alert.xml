@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>red-alert</Id>
+  <Title>Command &amp; Conquer: Red Alert (1996) (unverified template)</Title>
+  <GameVersion>3.03 (DOS)</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>RA.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>RA.EXE</Command></HostCommands>
+  <ClientCommands><Command>RA.EXE</Command></ClientCommands>
+</GameProfile>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>heretic</Id>
+  <Title>Heretic (1994) (unverified template)</Title>
+  <GameVersion>Shadow of the Serpent Riders 1.3</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>HERETIC.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>HERETIC.EXE</Command></HostCommands>
+  <ClientCommands><Command>HERETIC.EXE</Command></ClientCommands>
+  <SetupCommands><Command>SETUP.EXE</Command></SetupCommands>
+</GameProfile>

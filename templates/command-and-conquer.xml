@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>command-and-conquer</Id>
+  <Title>Command &amp; Conquer (1995) (unverified template)</Title>
+  <GameVersion>1.22 (DOS)</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>C&amp;C.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>C&amp;C.EXE</Command></HostCommands>
+  <ClientCommands><Command>C&amp;C.EXE</Command></ClientCommands>
+</GameProfile>

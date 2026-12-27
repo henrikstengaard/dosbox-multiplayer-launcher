@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>rise-of-the-triad</Id>
+  <Title>Rise of the Triad (1994) (unverified template)</Title>
+  <GameVersion>1.3</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>ROTT.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>ROTT.EXE</Command></HostCommands>
+  <ClientCommands><Command>ROTT.EXE</Command></ClientCommands>
+  <SetupCommands><Command>SETUP.EXE</Command></SetupCommands>
+</GameProfile>

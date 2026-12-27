@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <GameProfile schemaVersion="1">
   <Id>doom2</Id>
-  <Title>Doom II (unverified template)</Title>
-  <GameVersion></GameVersion>
+  <Title>Doom II (1994) (unverified template)</Title>
+  <GameVersion>1.9</GameVersion>
   <InstallDirectory />
   <Protocol>Ipx</Protocol>
   <SinglePlayerCommands><Command>DOOM2.EXE</Command></SinglePlayerCommands>

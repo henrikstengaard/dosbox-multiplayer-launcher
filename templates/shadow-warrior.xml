@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>shadow-warrior</Id>
+  <Title>Shadow Warrior (1997) (unverified template)</Title>
+  <GameVersion>1.2</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>SW.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>SW.EXE</Command></HostCommands>
+  <ClientCommands><Command>SW.EXE</Command></ClientCommands>
+  <SetupCommands><Command>SETUP.EXE</Command></SetupCommands>
+</GameProfile>

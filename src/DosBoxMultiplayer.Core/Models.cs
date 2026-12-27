@@ -13,6 +13,7 @@ namespace DosBoxMultiplayer.Core
             HostCommands = new string[0];
             ClientCommands = new string[0];
             SetupCommands = new string[0];
+            DosBoxOptions = String.Empty;
         }
 
         [XmlAttribute("schemaVersion")]
@@ -31,6 +32,7 @@ namespace DosBoxMultiplayer.Core
         public string[] ClientCommands { get; set; }
         [XmlArrayItem("Command")]
         public string[] SetupCommands { get; set; }
+        public string DosBoxOptions { get; set; }
         public bool AutoExit { get; set; }
     }
 

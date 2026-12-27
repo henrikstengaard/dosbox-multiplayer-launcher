@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <GameProfile schemaVersion="1">
   <Id>warcraft2</Id>
-  <Title>Warcraft II (unverified template)</Title>
-  <GameVersion></GameVersion>
+  <Title>Warcraft II (1995) (unverified template)</Title>
+  <GameVersion>1.3</GameVersion>
   <InstallDirectory />
   <Protocol>Ipx</Protocol>
   <SinglePlayerCommands><Command>WAR2.EXE</Command></SinglePlayerCommands>

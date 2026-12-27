@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>hexen</Id>
+  <Title>Hexen (1995) (unverified template)</Title>
+  <GameVersion>1.1</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>HEXEN.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>HEXEN.EXE</Command></HostCommands>
+  <ClientCommands><Command>HEXEN.EXE</Command></ClientCommands>
+  <SetupCommands><Command>SETUP.EXE</Command></SetupCommands>
+</GameProfile>

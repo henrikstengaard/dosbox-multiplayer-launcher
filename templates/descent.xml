@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>descent</Id>
+  <Title>Descent (1995) (unverified template)</Title>
+  <GameVersion>1.5</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>DESCENT.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>DESCENT.EXE</Command></HostCommands>
+  <ClientCommands><Command>DESCENT.EXE</Command></ClientCommands>
+</GameProfile>

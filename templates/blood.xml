@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>blood</Id>
+  <Title>Blood (1997) (unverified template)</Title>
+  <GameVersion>1.21</GameVersion>
+  <InstallDirectory />
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>BLOOD.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>BLOOD.EXE</Command></HostCommands>
+  <ClientCommands><Command>BLOOD.EXE</Command></ClientCommands>
+  <SetupCommands><Command>SETUP.EXE</Command></SetupCommands>
+</GameProfile>
