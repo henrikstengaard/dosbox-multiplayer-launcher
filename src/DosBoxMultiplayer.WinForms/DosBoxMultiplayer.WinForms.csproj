@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <ProjectGuid>{F1F14DBB-E73A-4E38-9694-4439B252C4A0}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>DosBoxMultiplayer.WinForms</RootNamespace>
+    <AssemblyName>DosBoxMultiplayer</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>4</LangVersion>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
+    <OutputPath>bin\x86\Debug\</OutputPath>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
+    <OutputPath>bin\x86\Release\</OutputPath>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DosBoxMultiplayer.Core\DosBoxMultiplayer.Core.csproj"><Project>{A9DA1B5D-BD29-4F52-8B27-E0A59359A52A}</Project><Name>DosBoxMultiplayer.Core</Name></ProjectReference>
+    <ProjectReference Include="..\DosBoxMultiplayer.Network\DosBoxMultiplayer.Network.csproj"><Project>{73E92D5C-6A77-4A69-A998-31A07E5C32F4}</Project><Name>DosBoxMultiplayer.Network</Name></ProjectReference>
+    <ProjectReference Include="..\DosBoxMultiplayer.DosBox\DosBoxMultiplayer.DosBox.csproj"><Project>{78C5F5E0-03D1-4D0A-9B33-74D7714CC943}</Project><Name>DosBoxMultiplayer.DosBox</Name></ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Dialogs.cs" />
+    <Compile Include="MainForm.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

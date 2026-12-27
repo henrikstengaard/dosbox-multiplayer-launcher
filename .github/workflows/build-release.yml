@@ -1,0 +1,52 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - uses: NuGet/setup-nuget@v2
+      - name: Install pinned .NET 4.0 reference assemblies
+        run: nuget install Microsoft.NETFramework.ReferenceAssemblies.net40 -Version 1.0.3 -OutputDirectory packages -NonInteractive
+      - name: Build and run tests
+        shell: cmd
+        run: |
+          set "FrameworkRoot=%CD%\packages\Microsoft.NETFramework.ReferenceAssemblies.net40.1.0.3\build"
+          call scripts\build.cmd
+      - name: Package portable launcher
+        shell: cmd
+        run: call scripts\package.cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DosBoxMultiplayer-win-x86
+          path: dist/DosBoxMultiplayer-win-x86.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: DosBoxMultiplayer-win-x86
+          path: dist
+      - name: Publish tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/DosBoxMultiplayer-win-x86.zip --verify-tag --generate-notes

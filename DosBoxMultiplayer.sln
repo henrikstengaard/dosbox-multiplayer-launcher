@@ -1,0 +1,46 @@
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DosBoxMultiplayer.Core", "src\DosBoxMultiplayer.Core\DosBoxMultiplayer.Core.csproj", "{A9DA1B5D-BD29-4F52-8B27-E0A59359A52A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DosBoxMultiplayer.Network", "src\DosBoxMultiplayer.Network\DosBoxMultiplayer.Network.csproj", "{73E92D5C-6A77-4A69-A998-31A07E5C32F4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DosBoxMultiplayer.DosBox", "src\DosBoxMultiplayer.DosBox\DosBoxMultiplayer.DosBox.csproj", "{78C5F5E0-03D1-4D0A-9B33-74D7714CC943}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DosBoxMultiplayer.WinForms", "src\DosBoxMultiplayer.WinForms\DosBoxMultiplayer.WinForms.csproj", "{F1F14DBB-E73A-4E38-9694-4439B252C4A0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DosBoxMultiplayer.Tests", "tests\DosBoxMultiplayer.Tests\DosBoxMultiplayer.Tests.csproj", "{1924E817-8D39-4B68-A418-211EC20E2B29}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiscoveryTests", "src\DosBoxMultiplayer.Network\Tests\DiscoveryTests.csproj", "{82E8F7DF-76D2-41F4-A3A0-7F5E02D318A3}"
+EndProject
+Global
+  GlobalSection(SolutionConfigurationPlatforms) = preSolution
+    Debug|x86 = Debug|x86
+    Release|x86 = Release|x86
+  EndGlobalSection
+  GlobalSection(ProjectConfigurationPlatforms) = postSolution
+    {A9DA1B5D-BD29-4F52-8B27-E0A59359A52A}.Debug|x86.ActiveCfg = Debug|x86
+    {A9DA1B5D-BD29-4F52-8B27-E0A59359A52A}.Debug|x86.Build.0 = Debug|x86
+    {A9DA1B5D-BD29-4F52-8B27-E0A59359A52A}.Release|x86.ActiveCfg = Release|x86
+    {A9DA1B5D-BD29-4F52-8B27-E0A59359A52A}.Release|x86.Build.0 = Release|x86
+    {73E92D5C-6A77-4A69-A998-31A07E5C32F4}.Debug|x86.ActiveCfg = Debug|x86
+    {73E92D5C-6A77-4A69-A998-31A07E5C32F4}.Debug|x86.Build.0 = Debug|x86
+    {73E92D5C-6A77-4A69-A998-31A07E5C32F4}.Release|x86.ActiveCfg = Release|x86
+    {73E92D5C-6A77-4A69-A998-31A07E5C32F4}.Release|x86.Build.0 = Release|x86
+    {78C5F5E0-03D1-4D0A-9B33-74D7714CC943}.Debug|x86.ActiveCfg = Debug|x86
+    {78C5F5E0-03D1-4D0A-9B33-74D7714CC943}.Debug|x86.Build.0 = Debug|x86
+    {78C5F5E0-03D1-4D0A-9B33-74D7714CC943}.Release|x86.ActiveCfg = Release|x86
+    {78C5F5E0-03D1-4D0A-9B33-74D7714CC943}.Release|x86.Build.0 = Release|x86
+    {F1F14DBB-E73A-4E38-9694-4439B252C4A0}.Debug|x86.ActiveCfg = Debug|x86
+    {F1F14DBB-E73A-4E38-9694-4439B252C4A0}.Debug|x86.Build.0 = Debug|x86
+    {F1F14DBB-E73A-4E38-9694-4439B252C4A0}.Release|x86.ActiveCfg = Release|x86
+    {F1F14DBB-E73A-4E38-9694-4439B252C4A0}.Release|x86.Build.0 = Release|x86
+    {1924E817-8D39-4B68-A418-211EC20E2B29}.Debug|x86.ActiveCfg = Debug|x86
+    {1924E817-8D39-4B68-A418-211EC20E2B29}.Debug|x86.Build.0 = Debug|x86
+    {1924E817-8D39-4B68-A418-211EC20E2B29}.Release|x86.ActiveCfg = Release|x86
+    {1924E817-8D39-4B68-A418-211EC20E2B29}.Release|x86.Build.0 = Release|x86
+    {82E8F7DF-76D2-41F4-A3A0-7F5E02D318A3}.Debug|x86.ActiveCfg = Debug|x86
+    {82E8F7DF-76D2-41F4-A3A0-7F5E02D318A3}.Debug|x86.Build.0 = Debug|x86
+    {82E8F7DF-76D2-41F4-A3A0-7F5E02D318A3}.Release|x86.ActiveCfg = Release|x86
+    {82E8F7DF-76D2-41F4-A3A0-7F5E02D318A3}.Release|x86.Build.0 = Release|x86
+  EndGlobalSection
+EndGlobal

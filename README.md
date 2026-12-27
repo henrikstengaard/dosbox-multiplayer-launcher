@@ -1,8 +1,27 @@
 # DOSBox Multiplayer Launcher
 
-**Project specification and local development guide**  
-Status: proposed implementation, not yet built or tested  
+**Project specification and local development guide**
+
+Status: first implementation; Windows XP, real DOSBox sessions and game templates require manual validation
+
 Target milestone: v1.0 — Windows XP-compatible LAN multiplayer launcher
+
+## Getting started
+
+1. Install .NET Framework 4.0 and DOSBox 0.74-3 separately, and extract the release ZIP to a writable folder.
+2. Run `DosBoxMultiplayer.exe`. Use **Settings** to select the DOSBox executable and, optionally, a base configuration. The launcher's generated configuration replaces the base file's `[autoexec]`; move any commands you need into the game profile.
+3. Add a game, or import a template from `profiles` and edit its installation folder and commands. Templates are examples, not verified game support. Review all imported commands before use.
+4. Select a local profile and choose **Single-player**, **Setup**, or **Host**. For a LAN session, the host and client must also use the game's own multiplayer setup. Clients can select an advertised session or use **Join by IP** with a local profile.
+
+The host and clients must use the same discovery UDP port and compatible game versions. Open the selected discovery and IPX UDP ports on the trusted LAN only. An advertised session does not establish that IPX or the game is ready. Manual join can work when broadcast is blocked. Do not expose this unauthenticated service or an XP machine to the Internet.
+
+Settings, profiles, logs, and temporary run data normally live in `%LOCALAPPDATA%\DosBoxMultiplayerLauncher`. Pass `--portable` to use the `data` directory beside the executable instead. DOSBox, the .NET runtime, and game files are not included.
+
+## Build and release
+
+On Windows, install MSBuild and the .NET Framework 4.0 targeting pack, then run `scripts\build.cmd` and `scripts\package.cmd`. The build script runs the dependency-free test executable; the package is `dist\DosBoxMultiplayer-win-x86.zip`. When the targeting pack is unavailable, install the build-time-only `Microsoft.NETFramework.ReferenceAssemblies.net40` NuGet package version `1.0.3` and set `FrameworkRoot` to its `build` directory before building. The release workflow does this on `windows-2022`, builds and tests each push/PR, uploads the ZIP, and creates a GitHub Release for tags beginning with `v`. CI success is not a substitute for XP and two-machine game testing.
+
+See [compatibility](docs/compatibility.md) and [testing](docs/testing.md) for validation status and manual checks. The project owner has not yet selected a license. The ZIP contains no third-party games or DOSBox binaries.
 
 ## 1. Purpose
 
@@ -128,7 +147,7 @@ dosbox-multiplayer-launcher/
     package.cmd
 ```
 
-Project names and paths are defaults, not existing files. Create legacy/non-SDK-style `.csproj` files with explicit references and source items, `TargetFrameworkVersion=v4.0` and `PlatformTarget=x86`. Do not rely on an SDK-style project or newer target framework just because the development machine supports it.
+The tree is the original proposed structure; the implementation currently uses the projects and scripts described above, with component documentation alongside the source. Projects use legacy/non-SDK-style `.csproj` files with explicit references and source items, `TargetFrameworkVersion=v4.0` and `PlatformTarget=x86`. Do not retarget to a newer framework just because the development machine supports it.
 
 ### Dependency direction
 
@@ -348,7 +367,7 @@ Configure the solution's `Debug|x86` and `Release|x86` mappings explicitly. `scr
 
 ## 11. Git workflow
 
-This document can be copied into an empty repository as `PROJECT_SPEC.md`; no remote or repository has been created by this specification.
+The following is the original bootstrap example; the repository and initial implementation now exist.
 
 ```bash
 mkdir dosbox-multiplayer-launcher
@@ -470,4 +489,4 @@ Use this document as the implementation contract. Start with M0, then implement 
 - DOSBox Wiki — IPX networking examples: https://www.dosbox.com/wiki/Networking_using_DOSBox_IPX
 - DOSBox — official project and downloads: https://www.dosbox.com/
 
-The compatibility documentation and DOSBox behavior were used to define the target; the launcher, custom discovery protocol, sample profiles and generated configuration strategy are design proposals and have not yet been implemented or verified on Windows XP.
+The launcher and discovery protocol are implemented, but the sample profiles, generated configuration, XP compatibility and real multiplayer workflows have not yet been verified on Windows XP.
