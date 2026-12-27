@@ -1,0 +1,10 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+*.suo
+*.user
+packages/
+dist/
+data/
+logs/
+*.log

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <ProjectGuid>{1924E817-8D39-4B68-A418-211EC20E2B29}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DosBoxMultiplayer.Tests</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>4</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
+    <OutputPath>bin\x86\Debug\</OutputPath>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
+    <OutputPath>bin\x86\Release\</OutputPath>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" /><Reference Include="System.Core" /><Reference Include="System.Xml" />
+    <ProjectReference Include="..\..\src\DosBoxMultiplayer.Core\DosBoxMultiplayer.Core.csproj"><Project>{A9DA1B5D-BD29-4F52-8B27-E0A59359A52A}</Project><Name>DosBoxMultiplayer.Core</Name></ProjectReference>
+    <ProjectReference Include="..\..\src\DosBoxMultiplayer.Network\DosBoxMultiplayer.Network.csproj"><Project>{73E92D5C-6A77-4A69-A998-31A07E5C32F4}</Project><Name>DosBoxMultiplayer.Network</Name></ProjectReference>
+    <ProjectReference Include="..\..\src\DosBoxMultiplayer.DosBox\DosBoxMultiplayer.DosBox.csproj"><Project>{78C5F5E0-03D1-4D0A-9B33-74D7714CC943}</Project><Name>DosBoxMultiplayer.DosBox</Name></ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\src\DosBoxMultiplayer.Network\DiscoveryProtocol.cs"><Link>DiscoveryProtocol.cs</Link></Compile>
+    <Compile Include="..\..\src\DosBoxMultiplayer.DosBox\DosBoxConfigBuilder.cs"><Link>DosBoxConfigBuilder.cs</Link></Compile>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

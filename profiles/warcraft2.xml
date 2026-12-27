@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>warcraft2</Id>
+  <Title>Warcraft II (unverified template)</Title>
+  <GameVersion></GameVersion>
+  <InstallDirectory></InstallDirectory>
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>WAR2.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>SETUP.EXE</Command></HostCommands>
+  <ClientCommands><Command>SETUP.EXE</Command></ClientCommands>
+  <SetupCommands><Command>SETUP.EXE</Command></SetupCommands>
+</GameProfile>

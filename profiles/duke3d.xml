@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameProfile schemaVersion="1">
+  <Id>duke-nukem-3d</Id>
+  <Title>Duke Nukem 3D (unverified template)</Title>
+  <GameVersion></GameVersion>
+  <InstallDirectory></InstallDirectory>
+  <Protocol>Ipx</Protocol>
+  <SinglePlayerCommands><Command>DUKE3D.EXE</Command></SinglePlayerCommands>
+  <HostCommands><Command>SETUP.EXE</Command></HostCommands>
+  <ClientCommands><Command>SETUP.EXE</Command></ClientCommands>
+  <SetupCommands><Command>SETUP.EXE</Command></SetupCommands>
+</GameProfile>
