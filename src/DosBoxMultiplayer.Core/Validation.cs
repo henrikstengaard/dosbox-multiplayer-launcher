@@ -10,7 +10,7 @@ namespace DosBoxMultiplayer.Core
         public static void ValidateSettings(LauncherSettings settings)
         {
             if (settings == null) throw new ArgumentNullException("settings");
-            ValidatePath(settings.DosBoxPath, "DOSBox path", true);
+            ValidatePath(settings.DosBoxPath, "DOSBox path", false);
             ValidatePath(settings.BaseConfigPath, "Base configuration path", false);
             ValidatePath(settings.LogDirectory, "Log directory", false);
             ValidatePort(settings.DiscoveryPort, "Discovery port");

@@ -19,6 +19,7 @@ namespace DosBoxMultiplayer.Tests
             try
             {
                 Run("profile persistence and XML validation", ProfilePersistence);
+                Run("settings location and migration", SettingsPersistence);
                 Run("game scanning and executable discovery", GameScanning);
                 Run("DOSBox configuration generation", Configuration);
                 Run("discovery packets and source address", Packets);
@@ -140,6 +141,20 @@ namespace DosBoxMultiplayer.Tests
                 "cd \\TOOLS|\"SET SOUND.COM\"", "Nested executable commands do not quote spaces correctly.");
         }
 
+        private static void SettingsPersistence()
+        {
+            string data = Path.Combine(root, "legacy-data");
+            string launcher = Path.Combine(root, "settings-launcher");
+            DataStore legacy = new DataStore(data, data);
+            legacy.SaveSettings(new LauncherSettings { IpxPort = 23456 });
+            DataStore store = new DataStore(data, launcher);
+            Check(store.LoadSettings().IpxPort == 23456 && File.Exists(Path.Combine(launcher, "settings.xml")),
+                "Legacy settings were not migrated beside the launcher.");
+            store.SaveSettings(new LauncherSettings { IpxPort = 23457 });
+            Check(store.LoadSettings().IpxPort == 23457 && legacy.LoadSettings().IpxPort == 23456,
+                "Settings must be saved and loaded beside the launcher, not in the data directory.");
+        }
+
         private static void Configuration()
         {
             string executable = Path.Combine(root, "dosbox.exe");
@@ -153,23 +168,45 @@ namespace DosBoxMultiplayer.Tests
             Directory.CreateDirectory(game);
             GameLibrary library = new DataStore(Path.Combine(root, "store"), launcher).Games;
             DosBoxConfigBuilder builder = new DosBoxConfigBuilder(root, library);
-            string config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.Host, null, 21300));
+            Check(DosBoxConfigBuilder.ResolveDosBoxPath(settings, launcher) == executable, "Configured path was not selected.");
+            settings.DosBoxPath = "";
+            bool missingConfigured = false;
+            try { builder.Build(settings, profile, LaunchMode.Host, null, 21300, DosBoxConfigBuilder.ResolveDosBoxPath(settings, launcher)); }
+            catch (FileNotFoundException) { missingConfigured = true; }
+            Check(missingConfigured, "A missing configured executable was not reported.");
+            settings.DosBoxPath = executable;
+            string portable = Path.Combine(launcher, "dosbox");
+            Directory.CreateDirectory(portable);
+            string portableExecutable = Path.Combine(portable, "dosbox.exe");
+            Check(DosBoxConfigBuilder.ResolveDosBoxPath(settings, launcher) == portableExecutable,
+                "Portable path must take precedence even when its executable is missing.");
+            bool missing = false;
+            try { builder.Build(settings, profile, LaunchMode.Host, null, 21300, portableExecutable); }
+            catch (FileNotFoundException) { missing = true; }
+            Check(missing, "Missing portable executable was not reported.");
+            File.WriteAllText(portableExecutable, "");
+            settings.DosBoxPath = "";
+            string config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.Host, null, 21300, portableExecutable));
             Check(config.Contains("mount c \"" + game + "\""), "The game was not mounted from the launcher-relative games directory.");
             Check(config.Contains("cycles=3000") && config.Contains("ipx=true") && config.Contains("ipxnet startserver 21300"), "Host settings missing.");
             Check(config.Contains("HOST.EXE") && !config.Contains("BADCOMMAND") && !config.Contains("SETUP.EXE"), "Unexpected host commands.");
-            config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.Client, "192.168.1.3", 21300));
+            config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.Client, "192.168.1.3", 21300, portableExecutable));
             Check(config.Contains("ipxnet connect 192.168.1.3 21300") && config.Contains("JOIN.EXE"), "Client settings missing.");
-            config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.SinglePlayer, null, 0));
+            config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.SinglePlayer, null, 0, portableExecutable));
             Check(config.Contains("ipx=false") && config.Contains("GAME.EXE") && !config.Contains("ipxnet "), "Single-player settings invalid.");
-            config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.Setup, null, 0));
+            config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.Setup, null, 0, portableExecutable));
             Check(config.Contains("SETUP.EXE") && !config.Contains("GAME.EXE"), "Setup command selection invalid.");
-            Reject(delegate { builder.Build(settings, profile, LaunchMode.Client, "192.168.1.3\nBAD", 21300); }, "Injected host accepted.");
-            Reject(delegate { builder.Build(settings, profile, LaunchMode.Host, null, 45200); }, "Conflicting port accepted.");
+            Reject(delegate { builder.Build(settings, profile, LaunchMode.Client, "192.168.1.3\nBAD", 21300, portableExecutable); }, "Injected host accepted.");
+            Reject(delegate { builder.Build(settings, profile, LaunchMode.Host, null, 45200, portableExecutable); }, "Conflicting port accepted.");
             profile.HostCommands = new string[0];
-            Reject(delegate { builder.Build(settings, profile, LaunchMode.Host, null, 21300); }, "Missing host commands accepted.");
+            Reject(delegate { builder.Build(settings, profile, LaunchMode.Host, null, 21300, portableExecutable); }, "Missing host commands accepted.");
         }
         private static void Packets()
         {
+            Check(DiscoveryService.IsValidLabel("Player One", true) &&
+                !DiscoveryService.IsValidLabel("", true) &&
+                !DiscoveryService.IsValidLabel("Player\u200bOne", true),
+                "Host name validation must match the discovery protocol.");
             SessionInfo info = new SessionInfo { SessionId = Guid.NewGuid(), GameId = "test-game", GameVersion = "", RoomName = "",
                 HostName = "HOST", Protocol = "Ipx", Port = 21300 };
             byte[] data = DiscoveryProtocol.Serialize(info, false);

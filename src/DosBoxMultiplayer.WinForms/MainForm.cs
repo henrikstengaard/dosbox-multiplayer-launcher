@@ -21,6 +21,8 @@ namespace DosBoxMultiplayer.WinForms
         private readonly Label details = new Label();
         private readonly ToolStripStatusLabel status = new ToolStripStatusLabel();
         private readonly Timer hostTimer = new Timer();
+        private Button stopButton;
+        private bool hosting;
         private SessionInfo pendingHost;
         private bool starting;
         private bool closing;
@@ -30,7 +32,7 @@ namespace DosBoxMultiplayer.WinForms
         {
             store = dataStore;
             settings = store.LoadSettings();
-            launcher = new LaunchCoordinator(store.Root, store.Games);
+            launcher = new LaunchCoordinator(store.Root, AppDomain.CurrentDomain.BaseDirectory, store.Games);
             launcher.Exited += LauncherExited;
             Text = "DOSBox Multiplayer Launcher";
             MinimumSize = new Size(740, 540);
@@ -90,9 +92,13 @@ namespace DosBoxMultiplayer.WinForms
             details.Dock = DockStyle.Fill;
             details.Padding = new Padding(8);
             detailGroup.Controls.Add(details);
-            detailGroup.Controls.Add(Buttons(new string[] { "Single-player", "Setup", "Host...", "Stop session" },
-                new EventHandler[] { delegate { StartSelected(LaunchMode.SinglePlayer, null, 0, null); },
-                    delegate { StartSelected(LaunchMode.Setup, null, 0, null); }, delegate { HostGame(); }, delegate { StopGame(); } }));
+            FlowLayoutPanel gameButtons = Buttons(new string[] { "Single-player", "Setup", "Host...", "Join...", "Stop session" },
+                new EventHandler[] { delegate { StartSelected(LaunchMode.SinglePlayer, null, 0, null, null); },
+                    delegate { StartSelected(LaunchMode.Setup, null, 0, null, null); }, delegate { HostGame(); },
+                    delegate { if (sessions.SelectedItems.Count == 0) JoinManual(); else JoinSelected(); }, delegate { StopGame(); } });
+            stopButton = (Button)gameButtons.Controls[4];
+            stopButton.Enabled = false;
+            detailGroup.Controls.Add(gameButtons);
             layout.Controls.Add(detailGroup, 1, 0);
 
             GroupBox sessionGroup = new GroupBox();
@@ -305,7 +311,7 @@ namespace DosBoxMultiplayer.WinForms
             if (discovery == null) { MessageBox.Show(this, "Discovery must be running to advertise a host. Check the discovery port and adapter."); return; }
             using (ConnectionDialog dialog = new ConnectionDialog(true, settings.IpxPort))
                 if (dialog.ShowDialog(this) == DialogResult.OK)
-                    StartSelected(LaunchMode.Host, null, dialog.Port, dialog.Room);
+                    StartSelected(LaunchMode.Host, null, dialog.Port, dialog.Room, dialog.HostName);
         }
         private void JoinManual()
         {
@@ -313,7 +319,7 @@ namespace DosBoxMultiplayer.WinForms
             if (SelectedProfile == null) { MessageBox.Show(this, "Select a local game first."); return; }
             using (ConnectionDialog dialog = new ConnectionDialog(false, settings.IpxPort))
                 if (dialog.ShowDialog(this) == DialogResult.OK)
-                    StartSelected(LaunchMode.Client, dialog.Address, dialog.Port, null);
+                    StartSelected(LaunchMode.Client, dialog.Address, dialog.Port, null, null);
         }
         private void JoinSelected()
         {
@@ -331,9 +337,9 @@ namespace DosBoxMultiplayer.WinForms
             string remote = (session.GameVersion ?? "").Trim();
             if (local.Length == 0 || remote.Length == 0 || !String.Equals(local, remote, StringComparison.OrdinalIgnoreCase))
                 if (MessageBox.Show(this, "The local and host version labels differ or are unknown. Compatibility is not verified. Continue?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
-            StartSelected(LaunchMode.Client, session.Address.ToString(), session.Port, null);
+            StartSelected(LaunchMode.Client, session.Address.ToString(), session.Port, null, null);
         }
-        private void StartSelected(LaunchMode mode, string address, int port, string room)
+        private void StartSelected(LaunchMode mode, string address, int port, string room, string hostName)
         {
             if (!Idle()) return;
             GameProfile profile = SelectedProfile;
@@ -351,8 +357,10 @@ namespace DosBoxMultiplayer.WinForms
                 if (!launcher.IsRunning) { status.Text = "DOSBox exited."; return; }
                 if (mode == LaunchMode.Host)
                 {
+                    hosting = true;
+                    stopButton.Enabled = true;
                     pendingHost = new SessionInfo { SessionId = Guid.NewGuid(), GameId = profile.Id, GameVersion = profile.GameVersion,
-                        HostName = Environment.MachineName, RoomName = room ?? "", Protocol = "Ipx", Port = port };
+                        HostName = hostName, RoomName = room ?? "", Protocol = "Ipx", Port = port };
                     hostTimer.Start();
                     status.Text = "DOSBox started; waiting briefly before advertising. Verify IPX and start the match in the game.";
                 }
@@ -375,7 +383,10 @@ namespace DosBoxMultiplayer.WinForms
         private void LauncherExited(object sender, EventArgs e)
         {
             if (closing || !IsHandleCreated || IsDisposed) return;
-            try { BeginInvoke((MethodInvoker)delegate { StopAdvertising(); status.Text = "DOSBox exited."; }); }
+            try { BeginInvoke((MethodInvoker)delegate {
+                if (starting || launcher.IsRunning) return;
+                hosting = false; stopButton.Enabled = false; StopAdvertising(); status.Text = "DOSBox exited.";
+            }); }
             catch (InvalidOperationException) { }
         }
         private void StopAdvertising()
@@ -386,10 +397,11 @@ namespace DosBoxMultiplayer.WinForms
         }
         private void StopGame()
         {
+            if (!hosting) return;
             if (starting) { MessageBox.Show(this, "DOSBox is still starting. Please wait."); return; }
             if (!launcher.IsRunning) return;
             if (MessageBox.Show(this, "Stop advertising and close the DOSBox process started by this launcher?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
-            RunAction(delegate { StopAdvertising(); launcher.Stop(); status.Text = "Session stopped."; });
+            RunAction(delegate { StopAdvertising(); launcher.Stop(); hosting = false; stopButton.Enabled = false; status.Text = "Session stopped."; });
         }
         private void OnClosing(object sender, FormClosingEventArgs e)
         {
