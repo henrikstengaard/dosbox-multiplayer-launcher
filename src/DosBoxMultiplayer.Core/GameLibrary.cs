@@ -122,7 +122,7 @@ namespace DosBoxMultiplayer.Core
             }
 
             GameProfile profile = new GameProfile { Id = id, Title = folder.Substring(0, Math.Min(80, folder.Length)),
-                InstallDirectory = folder };
+                GameVersion = "1.0", InstallDirectory = folder };
             if (main != null) profile.SinglePlayerCommands = ExecutableCommands(main);
             if (setup != null) profile.SetupCommands = ExecutableCommands(setup);
             if (host != null) profile.HostCommands = ExecutableCommands(host);
