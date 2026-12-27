@@ -44,7 +44,7 @@ namespace DosBoxMultiplayer.WinForms
             CancelButton = cancel;
         }
 
-        protected TextBox Field(string label, string value, bool multiline)
+        protected TextBox Field(string label, string value, bool multiline, Control picker = null)
         {
             Label caption = new Label();
             caption.Text = label;
@@ -57,7 +57,18 @@ namespace DosBoxMultiplayer.WinForms
             if (multiline) { box.ScrollBars = ScrollBars.Vertical; box.AcceptsReturn = true; box.Height = 65; }
             table.RowStyles.Add(new RowStyle(SizeType.Absolute, multiline ? 72 : 32));
             table.Controls.Add(caption, 0, row);
-            table.Controls.Add(box, 1, row++);
+            if (picker == null)
+                table.Controls.Add(box, 1, row);
+            else
+            {
+                TableLayoutPanel field = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Margin = Padding.Empty };
+                field.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                field.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 145));
+                field.Controls.Add(box, 0, 0);
+                field.Controls.Add(picker, 1, 0);
+                table.Controls.Add(field, 1, row);
+            }
+            row++;
             return box;
         }
 
@@ -111,22 +122,63 @@ namespace DosBoxMultiplayer.WinForms
         private readonly GameProfile profile;
         private readonly TextBox id, title, version, path, single, host, client, setup;
         private readonly CheckBox autoExit;
-        public ProfileDialog(GameProfile value) : base("Edit game")
+        private readonly GameLibrary library;
+        public ProfileDialog(GameProfile value, GameLibrary library) : base("Edit game")
         {
             profile = value;
+            this.library = library;
             id = Field("Shared game ID", value.Id, false);
             title = Field("Title", value.Title, false);
             version = Field("Version label", value.GameVersion, false);
-            path = Field("Installation folder", value.InstallDirectory, false);
-            single = Field("Single-player commands", String.Join(Environment.NewLine, value.SinglePlayerCommands ?? new string[0]), true);
-            host = Field("Host commands", String.Join(Environment.NewLine, value.HostCommands ?? new string[0]), true);
-            client = Field("Client commands", String.Join(Environment.NewLine, value.ClientCommands ?? new string[0]), true);
-            setup = Field("Setup commands", String.Join(Environment.NewLine, value.SetupCommands ?? new string[0]), true);
+            path = Field("Folder under games", value.InstallDirectory, false);
+            single = CommandField("Single-player commands", value.SinglePlayerCommands);
+            host = CommandField("Host commands", value.HostCommands);
+            client = CommandField("Client commands", value.ClientCommands);
+            setup = CommandField("Setup commands", value.SetupCommands);
             autoExit = new CheckBox();
             autoExit.Text = "Exit DOSBox after commands";
             autoExit.Checked = value.AutoExit;
             autoExit.Dock = DockStyle.Bottom;
             Controls.Add(autoExit);
+        }
+
+        private TextBox CommandField(string label, string[] commands)
+        {
+            const string prompt = "Add executable...";
+            ComboBox picker = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Top,
+                DropDownWidth = 270, AccessibleName = label + " executable picker" };
+            picker.Items.Add(prompt);
+            picker.SelectedIndex = 0;
+            TextBox box = Field(label, String.Join(Environment.NewLine, commands ?? new string[0]), true, picker);
+            picker.DropDown += delegate {
+                picker.Items.Clear();
+                picker.Items.Add(prompt);
+                picker.SelectedIndex = 0;
+                try
+                {
+                    List<string> executables = library.GetExecutables(path.Text.Trim());
+                    if (executables.Count == 0) picker.Items[0] = "No executables found";
+                    else picker.Items.AddRange(executables.ToArray());
+                }
+                catch (ArgumentException ex) { ShowPickerError(picker, ex.Message); }
+                catch (System.IO.IOException ex) { ShowPickerError(picker, ex.Message); }
+                catch (UnauthorizedAccessException ex) { ShowPickerError(picker, ex.Message); }
+            };
+            picker.SelectionChangeCommitted += delegate {
+                if (picker.SelectedIndex <= 0) return;
+                string executable = (string)picker.SelectedItem;
+                if (box.TextLength > 0 && !box.Text.EndsWith("\n", StringComparison.Ordinal))
+                    box.AppendText(Environment.NewLine);
+                box.AppendText(String.Join(Environment.NewLine, GameLibrary.ExecutableCommands(executable)));
+                picker.SelectedIndex = 0;
+            };
+            return box;
+        }
+
+        private void ShowPickerError(ComboBox picker, string message)
+        {
+            picker.DroppedDown = false;
+            MessageBox.Show(this, message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         protected override void Save()
         {

@@ -10,12 +10,15 @@ Target milestone: v1.0 — Windows XP-compatible LAN multiplayer launcher
 
 1. Install .NET Framework 4.0 and DOSBox 0.74-3 separately, and extract the release ZIP to a writable folder.
 2. Run `DosBoxMultiplayer.exe`. Use **Settings** to select the DOSBox executable and, optionally, a base configuration. The launcher's generated configuration replaces the base file's `[autoexec]`; move any commands you need into the game profile.
-3. Add a game, or import a template from `profiles` and edit its installation folder and commands. Templates are examples, not verified game support. Review all imported commands before use.
-4. Select a local profile and choose **Single-player**, **Setup**, or **Host**. For a LAN session, the host and client must also use the game's own multiplayer setup. Clients can select an advertised session or use **Join by IP** with a local profile.
+3. Install each game in its own folder under `games` beside the launcher, then choose **Games > Scan games folder**. The scan adds profiles only for folders without one, guessing the main executable and recognizable setup/host/client utilities. Edit each profile to review the guesses; empty or unrecognized folders may need commands entered manually. The dropdown beside each command type lists `.exe`, `.com`, and `.bat` files, including files in subfolders, and appends the selected executable (with a directory change when needed). Existing commands and arguments remain editable.
+4. Alternatively, add a profile or import an example from `templates`. Enter only the game's folder name (for example, `Duke3D`), not an absolute path. Templates are examples, not verified game support. Review all imported commands before use.
+5. Select a local profile and choose **Single-player**, **Setup**, or **Host**. For a LAN session, the host and client must also use the game's own multiplayer setup. Clients can select an advertised session or use **Join by IP** with a local profile.
 
 The host and clients must use the same discovery UDP port and compatible game versions. Open the selected discovery and IPX UDP ports on the trusted LAN only. An advertised session does not establish that IPX or the game is ready. Manual join can work when broadcast is blocked. Do not expose this unauthenticated service or an XP machine to the Internet.
 
-Settings, profiles, logs, and temporary run data normally live in `%LOCALAPPDATA%\DosBoxMultiplayerLauncher`. Pass `--portable` to use the `data` directory beside the executable instead. DOSBox, the .NET runtime, and game files are not included.
+Profiles always live in `profiles` beside the executable, and games in `games` there. Both folders are created at startup and must be writable. Move the launcher, profiles and games together to retain their relative locations. Settings, logs, and temporary run data normally live in `%LOCALAPPDATA%\DosBoxMultiplayerLauncher`; pass `--portable` to put these in `data` beside the executable too. DOSBox, the .NET runtime, and game files are not included.
+
+To migrate an older installation, copy its GUID-named profile XML files from the old data directory into `profiles`, move each game's files into `games/<folder>`, and change each XML `InstallDirectory` to just `<folder>`. Absolute installation paths are no longer accepted. Keep existing edited profiles when updating; bundled examples are now in `templates` to avoid mixing templates with active profiles. Scanning never overwrites an existing profile, matches folder names case-insensitively, and does not infer game-specific multiplayer arguments. Linked game directories are not supported.
 
 ## Build and release
 
@@ -138,7 +141,7 @@ dosbox-multiplayer-launcher/
   tests/
     DosBoxMultiplayer.Tests/       # dependency-free console test runner
     fixtures/                     # synthetic config files and packet fixtures
-  profiles/                       # portable example profile templates
+  templates/                      # example profile templates
     doom2.xml
     duke3d.xml
     warcraft2.xml
@@ -176,9 +179,9 @@ No network/launcher logic in Windows Forms event handlers beyond calling applica
 
 ## 6. Persistence and game profiles
 
-Store mutable settings, logs and profiles under `%LOCALAPPDATA%\DosBoxMultiplayerLauncher\`. Resolve the real location with `Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)` instead of hardcoding XP paths. Provide an explicit optional portable mode (e.g. `--portable`) using a writable `data` subdirectory next to the executable. If the portable location is not writable, report an error rather than writing to an unexpected folder.
+Store active profiles in `profiles` and installed games in `games` beside the executable, independently of the working directory or `--portable` flag. Store settings, logs and temporary run data under `%LOCALAPPDATA%\DosBoxMultiplayerLauncher\`, or in `data` beside the executable with `--portable`. If a required location is not writable, report an error rather than writing to an unexpected folder.
 
-Load shipped templates on demand into the user's profile folder. Do not overwrite edited profiles when updating the application. Do not commit machine-specific settings, absolute installation paths or commercial game assets to Git.
+Load shipped examples from `templates` on demand into the active profile folder. Do not overwrite edited profiles when updating the application. Do not commit machine-specific settings, active profiles or commercial game assets to Git.
 
 ### Example game profile XML
 
@@ -190,7 +193,7 @@ This is a proposed schema and illustrates the distinction between local installa
   <Id>duke-nukem-3d</Id>
   <Title>Duke Nukem 3D</Title>
   <GameVersion>Atomic 1.5</GameVersion>
-  <InstallDirectory>C:\Games\Duke3D</InstallDirectory>
+  <InstallDirectory>Duke3D</InstallDirectory>
   <Protocol>Ipx</Protocol>
   <SinglePlayerCommands>
     <Command>DUKE3D.EXE</Command>
@@ -208,6 +211,7 @@ This is a proposed schema and illustrates the distinction between local installa
 ```
 
 - `Id` is a stable shared identifier (lowercase ASCII letters, digits and hyphens, 1–64 chars). Multiple local versions may use the same game ID, but each local installation needs its own local record identity (e.g. a GUID filename).
+- `InstallDirectory` is one directory name directly inside the launcher's `games` folder. Absolute paths, parent traversal, path separators and linked game directories are rejected.
 - The version label is optional and user-managed; it is not proof of binary compatibility. Compare normalized version labels and warn when they differ or are unknown. Stronger file verification is later work.
 - Launch commands are explicitly user-authored, local, trusted configuration. They may include command-line arguments and game-specific setup utilities. Treat imported profiles as untrusted until the user reviews them.
 - Validate required fields, supported modes, paths and sizes; reject unexpected schema versions. Disable DTD processing and external XML entity resolution. Save by staging a temporary file in the same folder and replacing the previous valid version safely; do not silently discard settings on errors.

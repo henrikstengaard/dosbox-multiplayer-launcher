@@ -12,15 +12,27 @@ namespace DosBoxMultiplayer.DosBox
     internal sealed class DosBoxConfigBuilder
     {
         private readonly string _runDirectory;
+        private readonly GameLibrary _games;
 
-        public DosBoxConfigBuilder(string runDirectory)
+        public DosBoxConfigBuilder(string runDirectory, GameLibrary games)
         {
+            if (games == null) throw new ArgumentNullException("games");
             _runDirectory = runDirectory;
+            _games = games;
         }
 
         public string Build(LauncherSettings settings, GameProfile profile, LaunchMode mode, string address, int port)
         {
             Validate(settings, profile, mode, address, port);
+            string installDirectory = _games.ResolveDirectory(profile.InstallDirectory);
+            if (!Directory.Exists(installDirectory))
+                throw new DirectoryNotFoundException("The game installation directory does not exist: " + installDirectory);
+            EnsureAscii(installDirectory, "Game installation path");
+            if (installDirectory.IndexOf('"') >= 0)
+                throw new ArgumentException("The game installation path cannot contain a quote.");
+            foreach (char c in installDirectory)
+                if (Char.IsControl(c))
+                    throw new ArgumentException("The game installation path cannot contain control characters.");
 
             List<string> lines = ReadBaseConfig(settings.BaseConfigPath);
             List<ConfigSection> sections = ParseSections(lines);
@@ -29,7 +41,6 @@ namespace DosBoxMultiplayer.DosBox
 
             RemoveSections(sections, "autoexec");
             ConfigSection autoexec = new ConfigSection("autoexec");
-            string installDirectory = Path.GetFullPath(profile.InstallDirectory);
             if (mode == LaunchMode.Host)
                 autoexec.Lines.Add("ipxnet startserver " + port.ToString(CultureInfo.InvariantCulture));
             else if (mode == LaunchMode.Client)
@@ -51,7 +62,6 @@ namespace DosBoxMultiplayer.DosBox
                 autoexec.Lines.Add("exit");
             sections.Add(autoexec);
 
-            EnsureAscii(profile.InstallDirectory, "Game installation path");
             string content = Serialize(sections);
             string configPath = Path.Combine(_runDirectory, "dosbox.conf");
             using (StreamWriter writer = new StreamWriter(configPath, false, Encoding.ASCII))
@@ -87,21 +97,6 @@ namespace DosBoxMultiplayer.DosBox
                 throw new ArgumentOutOfRangeException("settings.DiscoveryPort", "Discovery port must be between 1 and 65535.");
             if (settings.IpxPort < 1024 || settings.IpxPort > 65535)
                 throw new ArgumentOutOfRangeException("settings.IpxPort", "IPX port must be between 1024 and 65535.");
-
-            if (String.IsNullOrWhiteSpace(profile.InstallDirectory) || !Directory.Exists(profile.InstallDirectory))
-                throw new DirectoryNotFoundException("The game installation directory does not exist: " +
-                    (profile.InstallDirectory ?? String.Empty));
-            string installDirectory = Path.GetFullPath(profile.InstallDirectory);
-            EnsureAscii(installDirectory, "Game installation path");
-            if (installDirectory.IndexOf('"') >= 0)
-                throw new ArgumentException("The game installation path cannot contain a quote.", "profile.InstallDirectory");
-            int pathIndex;
-            for (pathIndex = 0; pathIndex < installDirectory.Length; pathIndex++)
-            {
-                if (Char.IsControl(installDirectory[pathIndex]))
-                    throw new ArgumentException("The resolved game installation path cannot contain control characters.",
-                        "profile.InstallDirectory");
-            }
 
             if (profile.Protocol == null ||
                 !String.Equals(Convert.ToString(profile.Protocol, CultureInfo.InvariantCulture), "IPX",

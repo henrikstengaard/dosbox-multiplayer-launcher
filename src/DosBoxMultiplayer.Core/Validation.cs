@@ -48,19 +48,22 @@ namespace DosBoxMultiplayer.Core
                     throw new ArgumentException("Profile ID must contain only lowercase ASCII letters, digits or hyphens.");
             ValidateText(profile.Title, "Title", 80, true);
             ValidateText(profile.GameVersion, "Game version", 80, false);
-            ValidatePath(profile.InstallDirectory, "Installation directory", requireInstallDirectory);
-            if (!String.IsNullOrEmpty(profile.InstallDirectory) && Path.DirectorySeparatorChar == '\\')
-            {
-                string pathRoot = Path.GetPathRoot(profile.InstallDirectory);
-                if (pathRoot == null || pathRoot.Length != 3 || pathRoot[1] != ':' || pathRoot[2] != '\\')
-                    throw new ArgumentException("Installation directory must be an absolute local drive path.");
-            }
+            if (requireInstallDirectory || !String.IsNullOrEmpty(profile.InstallDirectory))
+                ValidateGameFolder(profile.InstallDirectory);
             if (profile.Protocol != "Ipx")
                 throw new ArgumentException("Only the Ipx protocol is supported.");
             ValidateCommands(profile.SinglePlayerCommands, "Single-player commands");
             ValidateCommands(profile.HostCommands, "Host commands");
             ValidateCommands(profile.ClientCommands, "Client commands");
             ValidateCommands(profile.SetupCommands, "Setup commands");
+        }
+
+        internal static void ValidateGameFolder(string folder)
+        {
+            ValidateText(folder, "Game folder name", 255, true);
+            if (folder.IndexOfAny("<>:\"/\\|?*".ToCharArray()) >= 0 || folder.EndsWith(".", StringComparison.Ordinal) ||
+                folder.EndsWith(" ", StringComparison.Ordinal))
+                throw new ArgumentException("Enter one folder name directly inside games, not a path.");
         }
 
         public static Guid ParseRecordId(string recordId)

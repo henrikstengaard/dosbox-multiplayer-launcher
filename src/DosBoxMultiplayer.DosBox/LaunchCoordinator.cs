@@ -16,12 +16,16 @@ namespace DosBoxMultiplayer.DosBox
         private RunContext _activeRun;
         private bool _disposed;
 
-        public LaunchCoordinator(string dataRoot)
+        private readonly GameLibrary _games;
+
+        public LaunchCoordinator(string dataRoot, GameLibrary games)
         {
             if (String.IsNullOrWhiteSpace(dataRoot))
                 throw new ArgumentException("A writable application data directory is required.", "dataRoot");
+            if (games == null) throw new ArgumentNullException("games");
 
             _dataRoot = Path.GetFullPath(dataRoot);
+            _games = games;
             try
             {
                 Directory.CreateDirectory(_dataRoot);
@@ -74,7 +78,7 @@ namespace DosBoxMultiplayer.DosBox
                 runDirectory = Path.Combine(_dataRoot, runId);
                 Directory.CreateDirectory(runDirectory);
 
-                DosBoxConfigBuilder builder = new DosBoxConfigBuilder(runDirectory);
+                DosBoxConfigBuilder builder = new DosBoxConfigBuilder(runDirectory, _games);
                 string configPath = builder.Build(settings, profile, mode, address, port);
                 if (mode == LaunchMode.Host)
                     CheckUdpPortAvailable(port);

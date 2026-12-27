@@ -12,13 +12,18 @@ namespace DosBoxMultiplayer.Core
         private const long MaximumXmlCharacters = 1024 * 1024;
         private readonly string root;
 
-        public DataStore(string root)
+        public DataStore(string root, string launcherDirectory)
         {
             if (String.IsNullOrEmpty(root)) throw new ArgumentException("A data directory is required.", "root");
+            if (String.IsNullOrEmpty(launcherDirectory)) throw new ArgumentException("A launcher directory is required.", "launcherDirectory");
             this.root = Path.GetFullPath(root);
+            ProfilesDirectory = Path.GetFullPath(Path.Combine(launcherDirectory, "profiles"));
+            Games = new GameLibrary(Path.Combine(launcherDirectory, "games"));
         }
 
         public string Root { get { return root; } }
+        public string ProfilesDirectory { get; private set; }
+        public GameLibrary Games { get; private set; }
 
         public static string GetDataDirectory(bool portable)
         {
@@ -48,7 +53,7 @@ namespace DosBoxMultiplayer.Core
         public List<GameProfile> LoadProfiles()
         {
             List<GameProfile> profiles = new List<GameProfile>();
-            string directory = Path.Combine(root, "profiles");
+            string directory = ProfilesDirectory;
             if (!Directory.Exists(directory)) return profiles;
             string[] paths = Directory.GetFiles(directory, "*.xml");
             Array.Sort(paths, StringComparer.OrdinalIgnoreCase);
@@ -76,6 +81,26 @@ namespace DosBoxMultiplayer.Core
             else
                 profile.RecordId = Validation.ParseRecordId(profile.RecordId).ToString("D");
             WriteXml(ProfilePath(profile.RecordId), profile);
+        }
+
+        public int ScanGames()
+        {
+            HashSet<string> existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (GameProfile profile in LoadProfiles())
+                existing.Add(profile.InstallDirectory);
+
+            List<GameProfile> additions = new List<GameProfile>();
+            foreach (string folder in Games.GetFolders())
+                if (existing.Add(folder))
+                {
+                    GameProfile profile = Games.GuessProfile(folder);
+                    Validation.ValidateProfile(profile);
+                    additions.Add(profile);
+                }
+
+            foreach (GameProfile profile in additions)
+                SaveProfile(profile);
+            return additions.Count;
         }
 
         public void DeleteProfile(GameProfile profile)
@@ -108,7 +133,7 @@ namespace DosBoxMultiplayer.Core
 
         private string ProfilePath(string recordId)
         {
-            return Path.Combine(Path.Combine(root, "profiles"), recordId + ".xml");
+            return Path.Combine(ProfilesDirectory, recordId + ".xml");
         }
 
         private static T ReadXml<T>(string path, string expectedRoot)
