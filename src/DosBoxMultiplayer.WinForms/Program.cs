@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Windows.Forms;
 using DosBoxMultiplayer.Core;
 
@@ -16,7 +17,10 @@ namespace DosBoxMultiplayer.WinForms
                 bool portable = args.Length == 1 && args[0] == "--portable";
                 if (args.Length != 0 && !portable)
                     throw new ArgumentException("Usage: DosBoxMultiplayer.exe [--portable]");
-                Application.Run(new MainForm(new DataStore(DataStore.GetDataDirectory(portable))));
+                DataStore store = new DataStore(DataStore.GetDataDirectory(portable), AppDomain.CurrentDomain.BaseDirectory);
+                Directory.CreateDirectory(store.ProfilesDirectory);
+                Directory.CreateDirectory(store.Games.DirectoryPath);
+                Application.Run(new MainForm(store));
             }
             catch (Exception ex)
             {

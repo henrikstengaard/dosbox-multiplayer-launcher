@@ -6,5 +6,7 @@
 packages/
 dist/
 data/
+/games/
+/profiles/
 logs/
 *.log

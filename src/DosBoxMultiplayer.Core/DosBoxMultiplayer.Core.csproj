@@ -31,6 +31,7 @@
     <Compile Include="Models.cs" />
     <Compile Include="Validation.cs" />
     <Compile Include="DataStore.cs" />
+    <Compile Include="GameLibrary.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

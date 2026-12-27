@@ -19,6 +19,7 @@ namespace DosBoxMultiplayer.Tests
             try
             {
                 Run("profile persistence and XML validation", ProfilePersistence);
+                Run("game scanning and executable discovery", GameScanning);
                 Run("DOSBox configuration generation", Configuration);
                 Run("discovery packets and source address", Packets);
             }
@@ -41,21 +42,23 @@ namespace DosBoxMultiplayer.Tests
         private static GameProfile Profile()
         {
             return new GameProfile { RecordId = Guid.NewGuid().ToString(), Id = "test-game", Title = "Test game",
-                GameVersion = "1", InstallDirectory = root, Protocol = "Ipx",
+                GameVersion = "1", InstallDirectory = "Test Game", Protocol = "Ipx",
                 SinglePlayerCommands = new string[] { "GAME.EXE" }, HostCommands = new string[] { "HOST.EXE" },
                 ClientCommands = new string[] { "JOIN.EXE" }, SetupCommands = new string[] { "SETUP.EXE" } };
         }
         private static void ProfilePersistence()
         {
-            DataStore store = new DataStore(Path.Combine(root, "store"));
+            DataStore store = new DataStore(Path.Combine(root, "store"), root);
             GameProfile p = Profile();
             store.SaveProfile(p);
             Check(store.LoadProfiles().Count == 1 && store.LoadProfiles()[0].Id == p.Id, "Profile did not round-trip.");
             p.Title = "Changed";
             store.SaveProfile(p);
             Check(store.LoadProfiles()[0].Title == "Changed", "Profile update failed.");
-            string path = Path.Combine(Path.Combine(store.Root, "profiles"), p.RecordId + ".xml");
+            string path = Path.Combine(root, "profiles", p.RecordId + ".xml");
             string good = File.ReadAllText(path);
+            Check(good.Contains("<InstallDirectory>Test Game</InstallDirectory>") &&
+                !Directory.Exists(Path.Combine(store.Root, "profiles")), "Profile was not stored portably.");
             File.WriteAllText(path, "<!DOCTYPE GameProfile [<!ENTITY x SYSTEM 'file:///secret'>]><GameProfile schemaVersion='1'><Id>&x;</Id></GameProfile>");
             Reject(delegate { store.LoadProfiles(); }, "DTD was accepted.");
             File.WriteAllText(path, good);
@@ -65,10 +68,78 @@ namespace DosBoxMultiplayer.Tests
             File.WriteAllText(template, "<GameProfile schemaVersion=\"1\"><Id>sample</Id><Title>Sample</Title><InstallDirectory></InstallDirectory><Protocol>Ipx</Protocol><SinglePlayerCommands><Command>GAME.EXE</Command></SinglePlayerCommands></GameProfile>");
             GameProfile imported = store.ReadTemplate(template);
             Check(String.IsNullOrEmpty(imported.InstallDirectory) && store.LoadProfiles().Count == 0, "Template should be reviewed before saving.");
-            imported.InstallDirectory = root;
+            imported.InstallDirectory = "Test Game";
             store.SaveProfile(imported);
             Check(store.LoadProfiles().Count == 1, "Reviewed template was not saved.");
+            foreach (string invalid in new string[] { root, @"C:\GAMES\DOOM", @"C:DOOM", "../DOOM", @"sub\DOOM", "..", "Game." })
+            {
+                p.InstallDirectory = invalid;
+                Reject(delegate { store.SaveProfile(p); }, "Invalid game folder accepted: " + invalid);
+            }
         }
+
+        private static void GameScanning()
+        {
+            string launcher = Path.Combine(root, "launcher");
+            DataStore store = new DataStore(Path.Combine(root, "settings"), launcher);
+            string library = Path.Combine(launcher, "games");
+            string doom = Path.Combine(library, "DOOM2");
+            Directory.CreateDirectory(Path.Combine(doom, "UTILS"));
+            Directory.CreateDirectory(Path.Combine(library, "Empty"));
+            string other = Path.Combine(library, "Other Game");
+            Directory.CreateDirectory(other);
+            Directory.CreateDirectory(Path.Combine(library, "Test Game"));
+            File.WriteAllText(Path.Combine(library, "not-a-game.exe"), "");
+            File.WriteAllText(Path.Combine(doom, "DOOM2.ExE"), "");
+            File.WriteAllText(Path.Combine(doom, "INSTALL.BAT"), "");
+            File.WriteAllText(Path.Combine(doom, "HOST.Bat"), "");
+            File.WriteAllText(Path.Combine(doom, "README.TXT"), "");
+            File.WriteAllText(Path.Combine(doom, "UTILS", "SETUP.Com"), "");
+            File.WriteAllText(Path.Combine(doom, "UTILS", "JOIN.EXE"), "");
+            File.WriteAllText(Path.Combine(other, "DOS4GW.EXE"), "");
+            File.WriteAllText(Path.Combine(other, "INSTALL.EXE"), "");
+            File.WriteAllText(Path.Combine(other, "UNINSTALL.EXE"), "");
+            File.WriteAllText(Path.Combine(other, "PLAY.BAT"), "");
+            File.WriteAllText(Path.Combine(other, "SETUP.EXE"), "");
+            File.WriteAllText(Path.Combine(other, "SETSOUND.COM"), "");
+            GameProfile existing = Profile();
+            existing.InstallDirectory = "test game";
+            store.SaveProfile(existing);
+
+            Check(store.ScanGames() == 3 && store.ScanGames() == 0, "Scan must add only unprofiled game folders.");
+            var profiles = store.LoadProfiles();
+            GameProfile added = profiles.Find(delegate(GameProfile p) { return p.Id == "doom2"; });
+            Check(added != null && added.InstallDirectory == "DOOM2" && added.SinglePlayerCommands[0] == "DOOM2.ExE",
+                "Scan did not pick the executable matching the folder.");
+            Check(String.Join("|", added.SetupCommands) == @"cd \UTILS|SETUP.Com" &&
+                added.HostCommands[0] == "HOST.Bat" && String.Join("|", added.ClientCommands) == @"cd \UTILS|JOIN.EXE",
+                "Scan did not select the setup and multiplayer utilities.");
+            Check(profiles.Find(delegate(GameProfile p) { return p.Id == "empty"; }).SinglePlayerCommands.Length == 0,
+                "An empty game folder should have a profile with no guessed commands.");
+            Check(profiles.Find(delegate(GameProfile p) { return p.RecordId == existing.RecordId; }).Title == existing.Title,
+                "Scan modified an existing profile.");
+            GameProfile guessed = profiles.Find(delegate(GameProfile p) { return p.Id == "other-game"; });
+            Check(guessed.SinglePlayerCommands[0] == "PLAY.BAT" && guessed.SetupCommands[0] == "SETUP.EXE" &&
+                guessed.HostCommands.Length == 0 && guessed.ClientCommands.Length == 0,
+                "Scan should favor game launchers and setup over runtime utilities without inventing multiplayer commands.");
+            Check(String.Join("|", store.Games.GetExecutables("DOOM2").ToArray()) ==
+                @"DOOM2.ExE|HOST.Bat|INSTALL.BAT|UTILS\JOIN.EXE|UTILS\SETUP.Com", "Executable choices are incomplete or include other files.");
+            string oldDirectory = Environment.CurrentDirectory;
+            string relocated = Path.Combine(root, "moved launcher");
+            Directory.Move(launcher, relocated);
+            try
+            {
+                Environment.CurrentDirectory = Path.GetTempPath();
+                DataStore moved = new DataStore(store.Root, relocated);
+                Check(moved.LoadProfiles().Count == 4 && moved.ScanGames() == 0 &&
+                    moved.Games.GetExecutables("DOOM2").Count == 5,
+                    "Moving the launcher or changing the working directory broke profiles or executable discovery.");
+            }
+            finally { Environment.CurrentDirectory = oldDirectory; }
+            Check(String.Join("|", GameLibrary.ExecutableCommands(@"TOOLS\SET SOUND.COM")) ==
+                "cd \\TOOLS|\"SET SOUND.COM\"", "Nested executable commands do not quote spaces correctly.");
+        }
+
         private static void Configuration()
         {
             string executable = Path.Combine(root, "dosbox.exe");
@@ -77,14 +148,21 @@ namespace DosBoxMultiplayer.Tests
             File.WriteAllText(baseConfig, "[cpu]\r\ncycles=3000\r\n[ipx]\r\nipx=false\r\n[autoexec]\r\nBADCOMMAND\r\n");
             LauncherSettings settings = new LauncherSettings { DosBoxPath = executable, BaseConfigPath = baseConfig, DiscoveryPort = 45200, IpxPort = 21300 };
             GameProfile profile = Profile();
-            DosBoxConfigBuilder builder = new DosBoxConfigBuilder(root);
+            string launcher = Path.Combine(root, "relocated launcher");
+            string game = Path.Combine(launcher, "games", profile.InstallDirectory);
+            Directory.CreateDirectory(game);
+            GameLibrary library = new DataStore(Path.Combine(root, "store"), launcher).Games;
+            DosBoxConfigBuilder builder = new DosBoxConfigBuilder(root, library);
             string config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.Host, null, 21300));
+            Check(config.Contains("mount c \"" + game + "\""), "The game was not mounted from the launcher-relative games directory.");
             Check(config.Contains("cycles=3000") && config.Contains("ipx=true") && config.Contains("ipxnet startserver 21300"), "Host settings missing.");
             Check(config.Contains("HOST.EXE") && !config.Contains("BADCOMMAND") && !config.Contains("SETUP.EXE"), "Unexpected host commands.");
             config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.Client, "192.168.1.3", 21300));
             Check(config.Contains("ipxnet connect 192.168.1.3 21300") && config.Contains("JOIN.EXE"), "Client settings missing.");
             config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.SinglePlayer, null, 0));
             Check(config.Contains("ipx=false") && config.Contains("GAME.EXE") && !config.Contains("ipxnet "), "Single-player settings invalid.");
+            config = File.ReadAllText(builder.Build(settings, profile, LaunchMode.Setup, null, 0));
+            Check(config.Contains("SETUP.EXE") && !config.Contains("GAME.EXE"), "Setup command selection invalid.");
             Reject(delegate { builder.Build(settings, profile, LaunchMode.Client, "192.168.1.3\nBAD", 21300); }, "Injected host accepted.");
             Reject(delegate { builder.Build(settings, profile, LaunchMode.Host, null, 45200); }, "Conflicting port accepted.");
             profile.HostCommands = new string[0];

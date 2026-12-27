@@ -30,7 +30,7 @@ namespace DosBoxMultiplayer.WinForms
         {
             store = dataStore;
             settings = store.LoadSettings();
-            launcher = new LaunchCoordinator(store.Root);
+            launcher = new LaunchCoordinator(store.Root, store.Games);
             launcher.Exited += LauncherExited;
             Text = "DOSBox Multiplayer Launcher";
             MinimumSize = new Size(740, 540);
@@ -54,6 +54,7 @@ namespace DosBoxMultiplayer.WinForms
             gameMenu.DropDownItems.Add("&Edit", null, delegate { EditGame(); });
             gameMenu.DropDownItems.Add("&Remove", null, delegate { RemoveGame(); });
             gameMenu.DropDownItems.Add("&Import template...", null, delegate { ImportGame(); });
+            gameMenu.DropDownItems.Add("&Scan games folder", null, delegate { ScanGames(); });
             ToolStripMenuItem networkMenu = new ToolStripMenuItem("&Network");
             networkMenu.DropDownItems.Add("&Refresh", null, delegate { RefreshSessions(); });
             networkMenu.DropDownItems.Add("Join by &IP...", null, delegate { JoinManual(); });
@@ -157,7 +158,7 @@ namespace DosBoxMultiplayer.WinForms
         private void UpdateDetails()
         {
             GameProfile p = SelectedProfile;
-            details.Text = p == null ? "Add or import a local game profile." :
+            details.Text = p == null ? "Scan the games folder, or add or import a profile." :
                 p.Title + "\r\nID: " + p.Id + "\r\nVersion: " + p.GameVersion + "\r\nFolder: " + p.InstallDirectory +
                 "\r\n\r\nNetwork play may require configuring the game itself.";
         }
@@ -173,7 +174,7 @@ namespace DosBoxMultiplayer.WinForms
             GameProfile profile = new GameProfile();
             profile.RecordId = Guid.NewGuid().ToString();
             profile.Protocol = "Ipx";
-            using (ProfileDialog dialog = new ProfileDialog(profile))
+            using (ProfileDialog dialog = new ProfileDialog(profile, store.Games))
                 if (dialog.ShowDialog(this) == DialogResult.OK)
                     RunAction(delegate { store.SaveProfile(profile); ReloadProfiles(); });
         }
@@ -182,7 +183,7 @@ namespace DosBoxMultiplayer.WinForms
             if (!Idle()) return;
             GameProfile profile = SelectedProfile;
             if (profile == null) { MessageBox.Show(this, "Select a game first."); return; }
-            using (ProfileDialog dialog = new ProfileDialog(profile))
+            using (ProfileDialog dialog = new ProfileDialog(profile, store.Games))
                 if (dialog.ShowDialog(this) == DialogResult.OK)
                     RunAction(delegate { store.SaveProfile(profile); ReloadProfiles(); });
         }
@@ -201,16 +202,26 @@ namespace DosBoxMultiplayer.WinForms
             {
                 dialog.Title = "Import a profile template (review it before launching)";
                 dialog.Filter = "XML profiles (*.xml)|*.xml";
-                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "profiles");
+                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "templates");
                 if (Directory.Exists(path)) dialog.InitialDirectory = path;
                 if (dialog.ShowDialog(this) == DialogResult.OK)
                     RunAction(delegate {
                         GameProfile profile = store.ReadTemplate(dialog.FileName);
-                        MessageBox.Show(this, "Review the imported commands and select the local installation folder before saving.", Text);
-                        using (ProfileDialog editor = new ProfileDialog(profile))
+                        MessageBox.Show(this, "Review the imported commands and enter the game's folder name under games before saving.", Text);
+                        using (ProfileDialog editor = new ProfileDialog(profile, store.Games))
                             if (editor.ShowDialog(this) == DialogResult.OK) { store.SaveProfile(profile); ReloadProfiles(); }
                     });
             }
+        }
+        private void ScanGames()
+        {
+            if (!Idle()) return;
+            RunAction(delegate {
+                int added = store.ScanGames();
+                ReloadProfiles();
+                status.Text = added == 0 ? "No new game folders found." :
+                    String.Format("Added {0} profile(s). Review the guessed commands before launching.", added);
+            });
         }
         private void EditSettings()
         {
